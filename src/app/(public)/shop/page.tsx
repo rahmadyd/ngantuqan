@@ -7,6 +7,8 @@ import { ProductFilters } from "@/components/shop/product-filters";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState, FilterSkeleton } from "@/components/ui/feedback";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { PageUnavailable } from "@/components/public/page-unavailable";
+import { isPageEnabled } from "@/lib/queries/availability";
 import { fill } from "@/lib/i18n/format";
 import { getCategories, getPublishedProducts } from "@/lib/queries/content";
 import { parsePageParam } from "@/lib/utils";
@@ -35,6 +37,11 @@ export default async function ShopPage({
   const locale = await getLocale();
   const t = await getDictionary();
   const params = await searchParams;
+
+  if (!(await isPageEnabled("shop"))) {
+    return <PageUnavailable pageKey="shop" />;
+  }
+
   const category = params.category;
   const search = params.q;
   const sort = params.sort as "newest" | "price-asc" | "price-desc" | undefined;

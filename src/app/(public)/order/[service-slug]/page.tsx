@@ -5,6 +5,8 @@ import { ArrowLeft, Clock, ShieldCheck } from "lucide-react";
 import { Container, Eyebrow } from "@/components/layout/primitives";
 import { OrderBriefForm } from "@/components/forms/order-brief-form";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { PageUnavailable } from "@/components/public/page-unavailable";
+import { isPageEnabled } from "@/lib/queries/availability";
 import { fill } from "@/lib/i18n/format";
 import { getServiceBySlug } from "@/lib/queries/content";
 import { getSession } from "@/lib/supabase/guards";
@@ -46,6 +48,10 @@ export default async function OrderPage({
 
   const locale = await getLocale();
   const t = await getDictionary();
+
+  if (!(await isPageEnabled("order"))) {
+    return <PageUnavailable pageKey="order" />;
+  }
 
   const service = await getServiceBySlug(slug, locale);
   if (!service) notFound();

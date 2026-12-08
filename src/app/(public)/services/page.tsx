@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Container, Eyebrow } from "@/components/layout/primitives";
 import { ServiceCard } from "@/components/services/service-card";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { PageUnavailable } from "@/components/public/page-unavailable";
+import { isPageEnabled } from "@/lib/queries/availability";
 import { getActiveServices } from "@/lib/queries/content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -16,6 +18,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ServicesPage() {
   const locale = await getLocale();
   const t = await getDictionary();
+
+  if (!(await isPageEnabled("services"))) {
+    return <PageUnavailable pageKey="services" />;
+  }
+
   const services = await getActiveServices(locale);
 
   return (

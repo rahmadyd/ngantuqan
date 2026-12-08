@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Container, Eyebrow } from "@/components/layout/primitives";
 import { CheckoutForm } from "@/components/shop/checkout-form";
 import { getDictionary } from "@/lib/i18n/server";
+import { PageUnavailable } from "@/components/public/page-unavailable";
+import { isPageEnabled } from "@/lib/queries/availability";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
@@ -16,6 +18,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function CheckoutPage() {
   const t = await getDictionary();
+
+  if (!(await isPageEnabled("checkout"))) {
+    return <PageUnavailable pageKey="checkout" />;
+  }
 
   return (
     <>

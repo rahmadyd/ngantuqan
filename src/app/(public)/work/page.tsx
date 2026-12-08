@@ -7,6 +7,8 @@ import { Container, Eyebrow } from "@/components/layout/primitives";
 import { EmptyState, FilterSkeleton } from "@/components/ui/feedback";
 import { ButtonLink } from "@/components/ui/button-link";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { PageUnavailable } from "@/components/public/page-unavailable";
+import { isPageEnabled } from "@/lib/queries/availability";
 import { fill } from "@/lib/i18n/format";
 import { getCategories, getPublishedProjects } from "@/lib/queries/content";
 import { parsePageParam } from "@/lib/utils";
@@ -30,6 +32,11 @@ export default async function WorkPage({
   const locale = await getLocale();
   const t = await getDictionary();
   const params = await searchParams;
+
+  if (!(await isPageEnabled("work"))) {
+    return <PageUnavailable pageKey="work" />;
+  }
+
   const category = params.category;
   const search = params.q;
   const page = parsePageParam(params.page);

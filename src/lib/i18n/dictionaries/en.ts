@@ -605,6 +605,14 @@ export const en = {
     licenseMetaDescription:
       "The license that applies to digital products purchased from ngantuqan. Commissioned artwork uses separate written terms.",
   },
+  availability: {
+    maintenanceLabel: "Maintenance",
+    maintenanceNote: "This page refreshes on its own once the update is done.",
+    unavailableTitle: "This page is paused",
+    unavailableBody:
+      "The studio has turned this page off for now. The rest of the site is still open.",
+    backHome: "Back to home",
+  },
   errors: {
     oops: "Oops",
     digest: "Reference: {digest}",

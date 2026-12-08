@@ -3,6 +3,8 @@ import Image from "next/image";
 import { Container, Eyebrow, Section } from "@/components/layout/primitives";
 import { ButtonLink } from "@/components/ui/button-link";
 import { getDictionary } from "@/lib/i18n/server";
+import { PageUnavailable } from "@/components/public/page-unavailable";
+import { isPageEnabled } from "@/lib/queries/availability";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getDictionary();
@@ -17,6 +19,10 @@ const WORKFLOW_STEPS = ["01", "02", "03", "04", "05"];
 
 export default async function AboutPage() {
   const t = await getDictionary();
+
+  if (!(await isPageEnabled("about"))) {
+    return <PageUnavailable pageKey="about" />;
+  }
 
   const workflow = t.about.workflow.map((item, index) => ({
     step: WORKFLOW_STEPS[index],

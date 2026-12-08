@@ -1,6 +1,8 @@
+import { redirect } from "next/navigation";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { getSiteAvailability } from "@/lib/queries/availability";
 import { getSiteSettings } from "@/lib/queries/content";
 
 /**
@@ -21,6 +23,14 @@ export default async function PublicLayout({
   const locale = await getLocale();
   const dictionary = await getDictionary();
   const settings = await getSiteSettings(locale);
+  const availability = await getSiteAvailability();
+
+  // Global maintenance is a single switch: when it is on, no public page
+  // renders. The maintenance screen lives outside this route group, so the
+  // redirect cannot loop.
+  if (availability.maintenance.enabled) {
+    redirect("/maintenance");
+  }
 
   return (
     <>

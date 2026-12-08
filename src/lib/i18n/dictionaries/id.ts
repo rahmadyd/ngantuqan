@@ -612,6 +612,15 @@ export const id: Dictionary = {
     licenseMetaDescription:
       "Lisensi yang berlaku untuk produk digital dari ngantuqan. Karya custom memakai ketentuan tertulis terpisah.",
   },
+  availability: {
+    maintenanceLabel: "Pemeliharaan",
+    maintenanceNote:
+      "Halaman ini akan terbuka sendiri setelah pembaruan selesai.",
+    unavailableTitle: "Halaman ini sedang dijeda",
+    unavailableBody:
+      "Studio mematikan halaman ini untuk sementara. Bagian lain situs masih bisa dibuka.",
+    backHome: "Kembali ke beranda",
+  },
   errors: {
     oops: "Ups",
     digest: "Referensi: {digest}",

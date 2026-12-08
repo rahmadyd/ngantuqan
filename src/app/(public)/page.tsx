@@ -8,6 +8,8 @@ import { StudioIntro } from "@/components/home/studio-intro";
 import { Testimonials } from "@/components/home/testimonials";
 import { WhyWorkWithUs } from "@/components/home/why-work-with-us";
 import { getLocale } from "@/lib/i18n/server";
+import { PageUnavailable } from "@/components/public/page-unavailable";
+import { isPageEnabled } from "@/lib/queries/availability";
 import {
   getActiveServices,
   getFeaturedProducts,
@@ -23,6 +25,11 @@ export const metadata: Metadata = {
 
 export default async function HomePage() {
   const locale = await getLocale();
+
+  if (!(await isPageEnabled("home"))) {
+    return <PageUnavailable pageKey="home" />;
+  }
+
   const [projects, services, products, testimonials] = await Promise.all([
     getFeaturedProjects(4, locale),
     getActiveServices(locale),

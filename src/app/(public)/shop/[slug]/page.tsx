@@ -9,6 +9,8 @@ import { Price } from "@/components/common/primitives";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { PageUnavailable } from "@/components/public/page-unavailable";
+import { isPageEnabled } from "@/lib/queries/availability";
 import { fill } from "@/lib/i18n/format";
 import { getProductBySlug } from "@/lib/queries/content";
 
@@ -41,6 +43,11 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
   const locale = await getLocale();
   const t = await getDictionary();
   const { slug } = await params;
+
+  if (!(await isPageEnabled("shop"))) {
+    return <PageUnavailable pageKey="shop" />;
+  }
+
   const product = await getProductBySlug(slug, locale);
 
   if (!product) notFound();

@@ -8,6 +8,7 @@ import {
   Inbox,
   MessageSquareQuote,
   Package,
+  Power,
   Receipt,
   Settings,
   ShoppingCart,
@@ -33,6 +34,7 @@ export const ADMIN_NAV = [
   { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/content", label: "Website Content", icon: BarChart3 },
   { href: "/admin/media", label: "Media Library", icon: ImageIcon },
+  { href: "/admin/availability", label: "Availability", icon: Power },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ] as const;
 

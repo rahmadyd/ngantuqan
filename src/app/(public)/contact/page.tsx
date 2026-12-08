@@ -4,6 +4,8 @@ import { Clock, Mail, MessageSquare } from "lucide-react";
 import { Container, Eyebrow } from "@/components/layout/primitives";
 import { ContactForm } from "@/components/forms/contact-form";
 import { getDictionary } from "@/lib/i18n/server";
+import { PageUnavailable } from "@/components/public/page-unavailable";
+import { isPageEnabled } from "@/lib/queries/availability";
 import { getSiteSettings } from "@/lib/queries/content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,6 +20,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactPage() {
   const t = await getDictionary();
+
+  if (!(await isPageEnabled("contact"))) {
+    return <PageUnavailable pageKey="contact" />;
+  }
+
   const settings = await getSiteSettings();
 
   return (

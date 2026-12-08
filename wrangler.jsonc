@@ -10,6 +10,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "main": ".open-next/worker.js",
   "name": "ngantuqan",
+  // Serve only the custom domain; the workers.dev URL stays off.
+  "workers_dev": false,
   "compatibility_date": "2026-10-01",
   "compatibility_flags": [
     // Node.js APIs — node:crypto, Buffer, and the Node middleware the
@@ -38,7 +40,7 @@
   "vars": {
     // Public values. The publishable key is public by design — it ships to
     // the browser — but the service key never appears here.
-    "NEXT_PUBLIC_SITE_URL": "https://www.ngantuqan.xyz",
+    "NEXT_PUBLIC_SITE_URL": "https://ngantuqan.xyz",
     "NEXT_PUBLIC_SUPABASE_URL": "https://jpkjlwotjfoirhfflryk.supabase.co",
     "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "sb_publishable_0iA8mCfZeLOWzUn419trPQ_mnP3J8kQ",
     "NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET": "public-media",

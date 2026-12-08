@@ -223,6 +223,27 @@ export const studioSettingsSchema = z.object({
   footerNote: z.string().optional().default(""),
 });
 
+export const availabilitySchema = z.object({
+  maintenance_enabled: z.boolean(),
+  maintenance_title: trimmed
+    .min(1, "A title is required.")
+    .max(120, "Keep the title under 120 characters."),
+  maintenance_message: z
+    .string()
+    .trim()
+    .min(1, "A message is required.")
+    .max(600, "Keep the message under 600 characters."),
+  tr_id_maintenance_title: trimmed.max(
+    120,
+    "Keep the title under 120 characters.",
+  ),
+  tr_id_maintenance_message: z
+    .string()
+    .trim()
+    .max(600, "Keep the message under 600 characters."),
+  pages: z.record(z.string(), z.boolean()),
+});
+
 export type ProjectInput = z.input<typeof projectSchema>;
 export type ServiceInput = z.input<typeof serviceSchema>;
 export type ServicePackageInput = z.input<typeof servicePackageSchema>;
