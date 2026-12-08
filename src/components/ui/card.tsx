@@ -1,16 +1,20 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+/**
+ * A panel.
+ *
+ * Hairline, 4px radius, no shadow. Elevation is not part of this identity: a
+ * printed page does not float, so separation comes from a line and the plate
+ * tone instead.
+ */
 export function Card({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn(
-        "rounded-lg border border-border bg-surface",
-        className,
-      )}
+      className={cn("rounded-md border border-border-strong bg-surface", className)}
       {...props}
     />
   );
@@ -20,7 +24,7 @@ export function CardHeader({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("space-y-1.5 p-6", className)} {...props} />;
+  return <div className={cn("space-y-1.5 p-5", className)} {...props} />;
 }
 
 export function CardTitle({
@@ -51,7 +55,7 @@ export function CardContent({
   className,
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("p-6 pt-0", className)} {...props} />;
+  return <div className={cn("p-5 pt-0", className)} {...props} />;
 }
 
 export function CardFooter({
@@ -59,6 +63,6 @@ export function CardFooter({
   ...props
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div className={cn("flex items-center p-6 pt-0", className)} {...props} />
+    <div className={cn("flex items-center p-5 pt-0", className)} {...props} />
   );
 }

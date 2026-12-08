@@ -1,17 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Fredoka, Space_Grotesk } from "next/font/google";
+import { DM_Sans, Space_Grotesk } from "next/font/google";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
+import { getSiteSettings } from "@/lib/queries/content";
 import { LOCALE_HTML_LANG } from "@/lib/i18n/config";
 import "./globals.css";
 
-const fredoka = Fredoka({
-  variable: "--font-fredoka",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
+// Space Grotesk is display and figures only: titles at 28px and up, section
+// numbers, prices. DM Sans reads: body, UI, buttons, captions. The split is
+// deliberate, because a characterful grotesque at 14px is a liability.
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
@@ -19,42 +16,59 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  display: "swap",
+});
+
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: "ngantuqan: Creative Design Studio",
-    template: "%s | ngantuqan",
-  },
-  description:
-    "ngantuqan is an independent creative design studio offering brand identity, social media, presentation, banner, and UI/UX design services, plus downloadable design templates.",
-  keywords: [
-    "creative design studio",
-    "branding",
-    "social media design",
-    "presentation design",
-    "UI UX design",
-    "digital templates",
-  ],
-  openGraph: {
-    type: "website",
-    siteName: "ngantuqan",
-    locale: "en_US",
-    url: siteUrl,
-  },
-  twitter: {
-    card: "summary_large_image",
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const settings = await getSiteSettings(locale);
+  const faviconUrl = settings.faviconUrl ?? "/favicon.ico";
+
+  return {
+    metadataBase: new URL(siteUrl),
+    title: {
+      default: "ngantuqan: Independent Illustrator",
+      template: "%s | ngantuqan",
+    },
+    description:
+      "ngantuqan is an independent illustrator creating original artwork.",
+    keywords: [
+      "illustrator",
+      "original artwork",
+      "custom illustration",
+      "independent illustrator",
+      "artwork",
+    ],
+    openGraph: {
+      type: "website",
+      siteName: "ngantuqan",
+      locale: "en_US",
+      url: siteUrl,
+    },
+    twitter: {
+      card: "summary_large_image",
+    },
+    robots: {
+      index: true,
+      follow: true,
+    },
+    icons: {
+      icon: faviconUrl,
+      shortcut: faviconUrl,
+      apple: faviconUrl,
+    },
+  };
+}
 
 export const viewport: Viewport = {
-  themeColor: "#F7EED8",
-  colorScheme: "light",
+  themeColor: "#0A0A0A",
+  colorScheme: "dark",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -66,7 +80,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={LOCALE_HTML_LANG[locale]}
-      className={`${fredoka.variable} ${spaceGrotesk.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${dmSans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-body text-text">
         <LocaleProvider locale={locale} dictionary={dictionary}>

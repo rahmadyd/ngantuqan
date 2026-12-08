@@ -29,7 +29,7 @@ const PAD = { top: 12, right: 12, bottom: 28, left: 56 };
 
 const COLOURS = {
   digital: "var(--primary)",
-  service: "var(--pink)",
+  service: "var(--accent)",
 };
 
 /** A round number above the largest value, so the axis reads cleanly. */

@@ -191,7 +191,7 @@ export default async function OrderPage({
                         >
                           <span
                             aria-hidden="true"
-                            className="mt-1.5 size-1.5 shrink-0 rounded-full bg-pink"
+                            className="mt-1.5 size-1.5 shrink-0 rounded-full bg-accent"
                           />
                           {item}
                         </li>

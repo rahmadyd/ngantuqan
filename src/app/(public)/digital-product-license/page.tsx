@@ -57,7 +57,7 @@ export default async function LicensePage() {
                   <li key={item} className="flex items-start gap-3">
                     <span
                       aria-hidden="true"
-                      className="mt-2 size-1.5 shrink-0 rounded-full bg-pink"
+                      className="mt-2 size-1.5 shrink-0 rounded-full bg-accent"
                     />
                     <span>{item}</span>
                   </li>
@@ -79,7 +79,7 @@ export default async function LicensePage() {
                   <li key={item} className="flex items-start gap-3">
                     <span
                       aria-hidden="true"
-                      className="mt-2 size-1.5 shrink-0 rounded-full bg-pink"
+                      className="mt-2 size-1.5 shrink-0 rounded-full bg-accent"
                     />
                     <span>{item}</span>
                   </li>

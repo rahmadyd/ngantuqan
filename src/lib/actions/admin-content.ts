@@ -951,6 +951,7 @@ export async function saveStudioSettings(
     tagline: text(formData, "tagline"),
     email: text(formData, "email"),
     logoUrl: text(formData, "logoUrl"),
+    faviconUrl: text(formData, "faviconUrl"),
     footerNote: text(formData, "footerNote"),
   });
 

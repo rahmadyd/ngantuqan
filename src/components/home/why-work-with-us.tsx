@@ -1,31 +1,34 @@
 import { Container, Section, SectionHeading } from "@/components/layout/primitives";
 import { getDictionary } from "@/lib/i18n/server";
 
+/**
+ * Four commitments.
+ *
+ * Text columns divided by one hairline, not four identical boxes. The boxes
+ * were the template; a numbered column with a rule is the same information
+ * without four borders competing for attention (R-14).
+ */
 export async function WhyWorkWithUs() {
   const t = await getDictionary();
 
   return (
     <Section tone="sunken">
       <Container>
-        <SectionHeading
-          eyebrow={t.why.eyebrow}
-          title={t.why.title}
-          align="center"
-        />
+        <SectionHeading index="06" eyebrow={t.why.eyebrow} title={t.why.title} />
 
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
           {t.why.reasons.map((reason, index) => (
             <div
               key={reason.title}
-              className="rounded-[1.375rem_1rem_1.25rem_1.125rem] border-2 border-border-strong bg-surface-warm p-6 shadow-sm transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-primary"
+              className="border-t border-border-strong pt-4"
             >
-              <p className="font-display text-3xl font-semibold text-primary">
+              <span className="font-display text-xs tabular-nums text-muted-foreground">
                 {String(index + 1).padStart(2, "0")}
-              </p>
-              <h3 className="mt-4 font-display text-lg font-semibold">
+              </span>
+              <h3 className="mt-3 font-display text-lg leading-snug font-medium tracking-[-0.02em]">
                 {reason.title}
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-muted">
+              <p className="mt-2 text-sm leading-relaxed text-muted">
                 {reason.body}
               </p>
             </div>

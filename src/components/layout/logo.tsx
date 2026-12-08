@@ -46,14 +46,14 @@ export function Logo({
       className={cn(
         "inline-flex items-baseline font-display font-semibold tracking-[-0.03em]",
         sizes[size],
-        inverted ? "text-background" : "text-text",
+        inverted ? "text-on-accent" : "text-text",
         className,
       )}
     >
       ngantuqan
       <span
         aria-hidden="true"
-        className="ml-[0.06em] inline-block size-[0.18em] rounded-full bg-pink"
+        className="ml-[0.06em] inline-block size-[0.18em] rounded-full bg-accent"
       />
     </span>
   );

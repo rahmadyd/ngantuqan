@@ -1,38 +1,42 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { CardAffordance, MediaFallback, Price } from "@/components/common/primitives";
+import { CardAffordance, MediaFallback, Price, PrintMarks } from "@/components/common/primitives";
 import { getDictionary } from "@/lib/i18n/server";
 import { fill } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
 import type { Product } from "@/types/models";
 
 /**
- * A downloadable product (Sticker Packs, Posters, Tote Bags).
+ * A downloadable product.
  *
- * Designed with warm pastel plates and organic crafted borders. The product
- * itself is the hero, with purposeful image zoom and border shift on hover.
+ * Same plate as the portfolio card: one hairline, 4px radius, no shadow, the
+ * artwork flush to the edge. The discount badge is the only place a small
+ * orange fill appears, and it carries ink because white on orange is 3.76:1.
  */
 export async function ProductCard({
   product,
   className,
   priority = false,
+  index,
 }: {
   product: Product;
   className?: string;
   priority?: boolean;
   nature?: boolean;
+  index?: number;
 }) {
   const t = await getDictionary();
 
   return (
     <article
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-[1.375rem_1rem_1.25rem_1.125rem] border-2 border-border-strong bg-surface-warm shadow-xs transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:border-primary hover:shadow-md",
+        "group relative flex flex-col overflow-hidden rounded-md border border-border-strong bg-surface transition-colors duration-150 hover:border-text",
         className,
       )}
     >
-      <div className="relative aspect-square overflow-hidden bg-surface-sunken">
+      <div className="relative aspect-square overflow-hidden bg-surface">
+        <PrintMarks />
         {product.cover_image ? (
           <Image
             src={product.cover_image}
@@ -41,7 +45,7 @@ export async function ProductCard({
             loading={priority ? "eager" : "lazy"}
             fetchPriority={priority ? "high" : "auto"}
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+            className="object-cover"
           />
         ) : (
           <MediaFallback label={product.title} />
@@ -49,7 +53,7 @@ export async function ProductCard({
 
         {product.discount_price != null &&
         product.discount_price < product.price ? (
-          <Badge variant="pink" className="absolute top-4 left-4">
+          <Badge variant="pink" className="absolute top-3 left-3">
             {fill(t.common.save, {
               percent: Math.round(
                 ((product.price - product.discount_price) / product.price) * 100,
@@ -59,14 +63,21 @@ export async function ProductCard({
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col p-6">
-        {product.category ? (
-          <Badge variant="outline" className="self-start">
-            {product.category.name}
-          </Badge>
-        ) : null}
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-center gap-2">
+          {index != null ? (
+            <span className="font-display text-xs tabular-nums text-muted-foreground">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+          ) : null}
+          {product.category ? (
+            <span className="font-label text-xs text-muted-foreground">
+              {product.category.name}
+            </span>
+          ) : null}
+        </div>
 
-        <h3 className="mt-3.5 font-display text-lg leading-snug font-semibold tracking-[-0.01em]">
+        <h3 className="mt-2.5 font-display text-lg leading-snug font-medium tracking-[-0.02em]">
           <Link
             href={`/shop/${product.slug}`}
             className="inline-flex min-h-11 items-center after:absolute after:inset-0"
@@ -75,7 +86,7 @@ export async function ProductCard({
           </Link>
         </h3>
 
-        <p className="mt-2.5 line-clamp-3 text-sm leading-relaxed text-muted">
+        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
           {product.description}
         </p>
 
@@ -89,21 +100,7 @@ export async function ProductCard({
         </div>
 
         {product.file_format ? (
-          <p className="mt-3 flex items-center gap-1.5 border-t border-border/70 pt-3 font-label text-xs text-muted-foreground">
-            {/* Hand-drawn file icon (R-04) */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 24 24"
-              className="size-3.5 shrink-0 fill-none stroke-current"
-              strokeWidth={1.8}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z" />
-              <path d="M14 2v6h6" />
-              <path d="M12 18v-6" />
-              <path d="M9 15l3 3 3-3" />
-            </svg>
+          <p className="mt-3 border-t border-border pt-3 font-label text-xs text-muted-foreground">
             {product.file_format}
           </p>
         ) : null}

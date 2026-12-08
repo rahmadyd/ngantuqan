@@ -16,9 +16,9 @@ import {
 } from "@/lib/queries/content";
 
 export const metadata: Metadata = {
-  title: { absolute: "ngantuqan: Creative Design Studio" },
+  title: { absolute: "ngantuqan: Independent Illustrator" },
   description:
-    "ngantuqan is an independent creative design studio building brand identities, content systems, and product interfaces, plus downloadable design templates.",
+    "ngantuqan is an independent illustrator creating original artwork.",
 };
 
 export default async function HomePage() {
@@ -30,15 +30,23 @@ export default async function HomePage() {
     getPublishedTestimonials(3, locale),
   ]);
 
+  // Sample quotes are filtered out before they reach the section: a homepage
+  // built from invented reviews is worse than a homepage without reviews
+  // (R-18, R-38). The demo dataset labels every row with a DEMO prefix, so real
+  // content passes through and demo content does not.
+  const realTestimonials = testimonials.filter(
+    (row) => !row.customer_name.trim().toUpperCase().startsWith("DEMO"),
+  );
+
   return (
     <>
-      <HeroSection services={services} />
+      <HeroSection />
       <SelectedWorks projects={projects} />
       <ServicesOverview services={services} />
       <StudioIntro />
       <ProductsPreview products={products} />
       <WhyWorkWithUs />
-      <Testimonials testimonials={testimonials} />
+      <Testimonials testimonials={realTestimonials} />
       <HomeCta />
     </>
   );

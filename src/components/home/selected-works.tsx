@@ -12,42 +12,40 @@ export async function SelectedWorks({ projects }: { projects: Project[] }) {
   return (
     <Section>
       <Container>
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading
-            eyebrow={t.works.eyebrow}
-            title={t.works.title}
-            lede={t.works.lede}
-          />
-          <ButtonLink
-            href="/work"
-            variant="outline"
-            size="sm"
-            className="rounded-full border-2 border-border-strong bg-surface px-5 font-semibold shadow-xs transition-transform duration-150 hover:scale-105 active:scale-100"
-          >
-            {t.works.button}
-          </ButtonLink>
-        </div>
+        <SectionHeading
+          index="02"
+          eyebrow={t.works.eyebrow}
+          title={t.works.title}
+          lede={t.works.lede}
+          action={
+            <Link
+              href="/work"
+              className="group inline-flex min-h-11 items-center gap-2 font-label text-sm font-medium text-text transition-colors hover:text-text"
+            >
+              {t.works.button}
+              <span
+                aria-hidden="true"
+                className="h-0.5 w-6 bg-text transition-[width] duration-150 ease-out group-hover:w-10"
+              />
+            </Link>
+          }
+        />
 
         {projects.length > 0 ? (
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-12">
+          <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-6">
             {projects.map((project, index) => (
               <ProjectCard
                 key={project.id}
                 project={project}
+                index={index}
                 priority={index < 2}
-                className={
-                  index === 0
-                    ? "lg:col-span-7"
-                    : index === 1
-                      ? "lg:col-span-5"
-                      : "lg:col-span-6"
-                }
+                className="lg:col-span-3"
               />
             ))}
           </div>
         ) : (
           <EmptyState
-            className="mt-12"
+            className="mt-10"
             title={t.works.emptyTitle}
             description={t.works.emptyDescription}
             action={
@@ -57,15 +55,6 @@ export async function SelectedWorks({ projects }: { projects: Project[] }) {
             }
           />
         )}
-
-        <p className="mt-8 font-label text-sm text-muted">
-          <Link
-            href="/work"
-            className="inline-flex min-h-11 items-center gap-1.5 underline-offset-4 hover:text-text hover:underline"
-          >
-            {t.works.link}
-          </Link>
-        </p>
       </Container>
     </Section>
   );

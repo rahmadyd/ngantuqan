@@ -16,7 +16,7 @@ export function Price({
 
   if (discountAmount == null || discountAmount >= amount) {
     return (
-      <span className={cn("font-display font-semibold", value, className)}>
+      <span className={cn("font-display font-medium tabular-nums", value, className)}>
         {formatted}
       </span>
     );
@@ -26,10 +26,23 @@ export function Price({
 
   return (
     <span className={cn("inline-flex items-baseline gap-2", className)}>
-      <span className={cn("font-display font-semibold", value)}>{discounted}</span>
-      <span className="font-label text-sm text-muted-foreground line-through">
+      <span className={cn("font-display font-medium tabular-nums", value)}>
+        {discounted}
+      </span>
+      <span className="font-label text-sm text-muted-foreground line-through tabular-nums">
         {formatted}
       </span>
+    </span>
+  );
+}
+
+export function PrintMarks() {
+  return (
+    <span aria-hidden="true" className="print-marks">
+      <span className="print-corner print-corner-tl" />
+      <span className="print-corner print-corner-tr" />
+      <span className="print-corner print-corner-bl" />
+      <span className="print-corner print-corner-br" />
     </span>
   );
 }
@@ -44,7 +57,7 @@ export function CategoryChip({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md bg-surface-sunken px-3 py-1 font-label text-xs font-medium text-muted",
+        "inline-flex items-center rounded-md border border-border bg-surface px-2.5 py-1 font-label text-xs font-medium text-muted",
         className,
       )}
     >
@@ -54,11 +67,11 @@ export function CategoryChip({
 }
 
 /**
- * The label that says a card opens something.
+ * The affordance at the bottom of every card.
  *
- * A drawn rule rather than an arrow. The rule grows on hover, so the gesture
- * is the line drawing itself instead of the same glyph repeated on every
- * card and every button (R-08).
+ * A drawn rule rather than an arrow, and the same gesture as the section label,
+ * so the identity motif is one thing repeated rather than four things collected.
+ * The rule grows on hover: colour and width only, no transform (MOTION 1).
  */
 export function CardAffordance({
   children,
@@ -68,17 +81,8 @@ export function CardAffordance({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-2 font-label text-xs font-medium uppercase tracking-[0.08em] text-primary",
-        className,
-      )}
-    >
+    <span className={cn("card-affordance", className)}>
       {children}
-      <span
-        aria-hidden="true"
-        className="h-px w-6 bg-pink transition-[width] duration-200 ease-out group-hover:w-10"
-      />
     </span>
   );
 }
@@ -86,16 +90,16 @@ export function CardAffordance({
 /**
  * The honest stand-in for a missing cover image.
  *
- * The first letter of the title, on the bougainvillea wash. Every card family
- * uses it, so a record without artwork still looks deliberate (C-4).
+ * The first letter of the title on the plate tone. A record without artwork
+ * still looks deliberate, and it never imitates a photograph.
  */
 export function MediaFallback({ label }: { label: string }) {
   return (
     <div
       aria-hidden="true"
-      className="flex size-full items-center justify-center bg-pink-soft"
+      className="flex size-full items-center justify-center bg-surface"
     >
-      <span className="font-display text-4xl font-semibold text-pink-ink">
+      <span className="font-display text-5xl font-medium text-muted-foreground/40">
         {label.charAt(0)}
       </span>
     </div>
@@ -106,7 +110,7 @@ export function DemoBadge({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-sm bg-warning-surface px-2.5 py-0.5 font-label text-[11px] font-medium tracking-wide text-warning",
+        "inline-flex items-center gap-1 rounded-md border border-warning/25 bg-warning-surface px-2 py-0.5 font-label text-[11px] font-medium text-warning",
         className,
       )}
     >

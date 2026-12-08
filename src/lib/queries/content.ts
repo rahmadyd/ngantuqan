@@ -967,6 +967,7 @@ export async function getSiteSettings(
       tagline: pick("tagline", (studio.tagline as string) ?? DEMO_SETTINGS.tagline),
       email: (studio.email as string) ?? DEMO_SETTINGS.email,
       logoUrl: resolveMediaSrc(studio.logoUrl as string | null),
+      faviconUrl: resolveMediaSrc(studio.faviconUrl as string | null),
       socials: socials.items ?? DEMO_SETTINGS.socials,
       footerNote: pick(
         "footerNote",

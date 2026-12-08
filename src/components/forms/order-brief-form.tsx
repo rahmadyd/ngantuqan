@@ -311,12 +311,12 @@ export function OrderBriefForm({
         </div>
 
         <div>
-          <Label htmlFor="preferred_colors">{t.order.preferredColours}</Label>
+          <Label htmlFor="preferred_colors">{t.order.preferredColors}</Label>
           <Textarea
             id="preferred_colors"
             rows={3}
             className="mt-2 resize-y"
-            placeholder={t.order.preferredColoursHint}
+            placeholder={t.order.preferredColorsHint}
             aria-invalid={Boolean(error("preferred_colors"))}
             {...register("preferred_colors")}
           />

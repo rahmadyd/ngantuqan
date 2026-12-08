@@ -157,7 +157,7 @@ export default async function ServiceDetailPage({ params }: { params: Params }) 
                     <li key={item} className="flex items-start gap-3">
                       <span
                         aria-hidden="true"
-                        className="mt-1 size-2 shrink-0 rounded-full bg-pink"
+                        className="mt-1 size-2 shrink-0 rounded-full bg-accent"
                       />
                       <span className="text-sm leading-relaxed text-muted">
                         {item}
@@ -230,14 +230,14 @@ export default async function ServiceDetailPage({ params }: { params: Params }) 
           </Container>
         </Section>
 
-        <section className="dark-surface bg-text py-16 text-background md:py-20">
+        <section className="bg-surface text-text py-16 md:py-20">
           <Container>
             <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-xl">
                 <h2 className="font-display text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
                   {t.services.contactTitle}
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-background/70">
+                <p className="mt-4 text-base leading-relaxed text-text/70">
                   {t.services.contactLede}
                 </p>
               </div>

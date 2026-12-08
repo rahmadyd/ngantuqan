@@ -11,22 +11,17 @@ import {
 import { useLocale } from "@/lib/i18n/client";
 import { fill } from "@/lib/i18n/format";
 import { cn } from "@/lib/utils";
-import { IndonesiaFlag, UnitedStatesFlag } from "@/components/layout/flags";
-
-const FLAGS: Record<Locale, (props: { className?: string }) => React.ReactElement> = {
-  id: IndonesiaFlag,
-  en: UnitedStatesFlag,
-};
 
 /**
  * The language toggle.
  *
- * Two flags, one for each language the studio publishes in. Choosing a
- * language writes a cookie and asks the server to render again, so the whole
- * page, including the content from the database, arrives in that language.
+ * Language codes, not flags: a flag is a country, and a US flag for English
+ * excludes every other English-speaking reader. Two letters, one border, and
+ * the active one inverted to an ink fill.
  *
- * The flags are decorative: each button carries the language name in its
- * accessible label, which is what a screen reader announces.
+ * Choosing a language writes a cookie and asks the server to render again, so
+ * the whole page, including the content from the database, arrives in that
+ * language.
  */
 export function LocaleToggle({ className }: { className?: string }) {
   const router = useRouter();
@@ -38,7 +33,6 @@ export function LocaleToggle({ className }: { className?: string }) {
   // handler records the choice, and the effect is what puts it on the page.
   useEffect(() => {
     if (!requested || requested === locale) return;
-
     document.cookie = `${LOCALE_COOKIE}=${requested}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
     startTransition(() => router.refresh());
   }, [requested, locale, router]);
@@ -51,14 +45,13 @@ export function LocaleToggle({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-0.5 rounded-md border border-border bg-surface p-0.5",
+        "inline-flex items-center gap-0.5 rounded-md border border-border-strong bg-surface p-0.5",
         pending && "opacity-60",
         className,
       )}
     >
       {LOCALES.map((code) => {
         const active = code === locale;
-        const Flag = FLAGS[code];
 
         return (
           <button
@@ -66,18 +59,16 @@ export function LocaleToggle({ className }: { className?: string }) {
             type="button"
             onClick={() => choose(code)}
             aria-pressed={active}
-            aria-label={fill(t.nav.switchTo, {
-              language: LOCALE_LABELS[code],
-            })}
+            aria-label={fill(t.nav.switchTo, { language: LOCALE_LABELS[code] })}
             lang={code}
             className={cn(
-              "flex size-11 items-center justify-center overflow-hidden rounded-sm transition-opacity duration-150",
+              "inline-flex size-11 items-center justify-center rounded-sm font-label text-xs font-medium tracking-[0.04em] transition-colors duration-150",
               active
-                ? "opacity-100 ring-1 ring-primary"
-                : "opacity-50 hover:opacity-100",
+                ? "bg-text text-on-primary"
+                : "text-muted hover:text-text",
             )}
           >
-            <Flag className="size-4" />
+            {code.toUpperCase()}
           </button>
         );
       })}

@@ -110,7 +110,7 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
                     </dd>
                   </div>
                   <div>
-                    <dt className="eyebrow">{t.work.discipline}</dt>
+                    <dt className="eyebrow">{t.work.category}</dt>
                     <dd className="mt-1">
                       <Badge variant="primary">
                         {project.category?.name ?? t.work.designFallback}
@@ -176,15 +176,15 @@ export default async function ProjectDetailPage({ params }: { params: Params }) 
           </Section>
         ) : null}
 
-        <section className="dark-surface bg-text py-16 text-background md:py-20">
+        <section className="bg-surface text-text py-16 md:py-20">
           <Container>
             <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-xl">
-                <p className="eyebrow text-background/70">{t.work.ctaEyebrow}</p>
+                <p className="eyebrow text-text/70">{t.work.ctaEyebrow}</p>
                 <h2 className="mt-4 font-display text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
                   {t.work.ctaTitle}
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-background/70">
+                <p className="mt-4 text-base leading-relaxed text-text/70">
                   {t.work.contactLede}
                 </p>
               </div>

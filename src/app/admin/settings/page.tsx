@@ -71,6 +71,13 @@ export default async function AdminSettingsPage() {
       value: String(studio.logoUrl ?? ""),
     },
     {
+      name: "faviconUrl",
+      label: "Favicon path",
+      type: "text",
+      help: "Leave empty to use the default favicon. Recommended: 32x32 .ico or .svg",
+      value: String(studio.faviconUrl ?? ""),
+    },
+    {
       name: "footerNote",
       label: "Footer note",
       type: "textarea",

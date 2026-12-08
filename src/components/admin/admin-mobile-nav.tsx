@@ -107,7 +107,7 @@ export function AdminMobileNav({ counts }: { counts?: AdminCounts }) {
                               "ml-auto rounded-full px-1.5 py-0.5 font-label text-[11px] font-semibold tabular-nums",
                               active
                                 ? "bg-on-primary/20 text-on-primary"
-                                : "bg-pink/15 text-pink-ink",
+                                : "bg-accent/15 text-accent-ink",
                             )}
                           >
                             {badge}

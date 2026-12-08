@@ -26,7 +26,7 @@ export default async function NotFound() {
     <section className="py-20 md:py-28">
       <Container>
         <div className="mx-auto max-w-xl text-center">
-          <p className="font-display text-[clamp(4rem,14vw,8rem)] leading-none font-semibold text-pink">
+          <p className="font-display text-[clamp(4rem,14vw,8rem)] leading-none font-semibold text-accent">
             404
           </p>
           <h1 className="mt-6 font-display text-[clamp(1.75rem,4vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.02em]">

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Compass, Layers, MessageSquare, PenTool, Sparkles } from "lucide-react";
 import { Container, Eyebrow, Section } from "@/components/layout/primitives";
 import { ButtonLink } from "@/components/ui/button-link";
 import { getDictionary } from "@/lib/i18n/server";
@@ -10,36 +9,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title: t.nav.about,
-    description:
-      "ngantuqan is an independent creative design studio. Our story, philosophy, capabilities, tools, and the way we work.",
+    description: "ngantuqan is an independent illustration and design studio. Learn how we work and what we stand for.",
   };
 }
-
-const CAPABILITY_ICONS = [PenTool, Layers, Compass, Sparkles, MessageSquare];
-
-const TOOLS = [
-  "Figma",
-  "Adobe Illustrator",
-  "Adobe Photoshop",
-  "Adobe InDesign",
-  "Canva",
-  "Cinema 4D",
-  "Blender",
-  "Framer",
-  "Notion",
-  "Aseprite",
-];
 
 const WORKFLOW_STEPS = ["01", "02", "03", "04", "05"];
 
 export default async function AboutPage() {
   const t = await getDictionary();
-
-  const capabilities = t.about.capabilities.map((item, index) => ({
-    icon: CAPABILITY_ICONS[index],
-    title: item.title,
-    body: item.body,
-  }));
 
   const workflow = t.about.workflow.map((item, index) => ({
     step: WORKFLOW_STEPS[index],
@@ -76,7 +53,7 @@ export default async function AboutPage() {
                 {t.about.vision}
               </p>
             </div>
-            <div className="rounded-xl bg-pink/15 p-8">
+            <div className="rounded-xl bg-accent/15 p-8">
               <Eyebrow>{t.about.missionEyebrow}</Eyebrow>
               <p className="mt-4 font-display text-2xl leading-snug font-medium text-balance">
                 {t.about.mission}
@@ -112,64 +89,6 @@ export default async function AboutPage() {
         </Container>
       </Section>
 
-      {/* Capabilities */}
-      <Section>
-        <Container>
-          <div className="max-w-2xl">
-            <Eyebrow>{t.about.capabilitiesEyebrow}</Eyebrow>
-            <h2 className="mt-4 font-display text-[clamp(1.75rem,3.5vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.02em]">
-              {t.about.capabilitiesTitle}
-            </h2>
-          </div>
-
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {capabilities.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-lg border border-border bg-surface p-6 shadow-sm"
-              >
-                <div className="flex size-11 items-center justify-center rounded-full bg-surface-tint">
-                  <item.icon aria-hidden="true" className="size-5 text-primary" />
-                </div>
-                <h3 className="mt-4 font-display text-lg font-semibold">
-                  {item.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted">
-                  {item.body}
-                </p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </Section>
-
-      {/* Tools */}
-      <Section tone="sunken">
-        <Container>
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-4">
-              <Eyebrow>{t.about.toolsEyebrow}</Eyebrow>
-              <h2 className="mt-4 font-display text-[clamp(1.75rem,3.5vw,2.5rem)] leading-[1.1] font-semibold tracking-[-0.02em]">
-                {t.about.toolsTitle}
-              </h2>
-              <p className="prose-body mt-4">{t.about.toolsLede}</p>
-            </div>
-            <div className="lg:col-span-8">
-              <ul className="flex flex-wrap gap-3">
-                {TOOLS.map((tool) => (
-                  <li
-                    key={tool}
-                    className="rounded-full border border-border bg-surface px-4 py-2 font-label text-sm text-muted"
-                  >
-                    {tool}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </Container>
-      </Section>
-
       {/* Workflow */}
       <Section>
         <Container>
@@ -186,7 +105,7 @@ export default async function AboutPage() {
                 key={item.step}
                 className="relative rounded-lg border border-border bg-surface p-6 shadow-sm"
               >
-                <span className="font-display text-3xl font-semibold text-pink">
+                <span className="font-display text-3xl font-semibold text-text">
                   {item.step}
                 </span>
                 <h3 className="mt-3 font-display text-lg font-semibold">
@@ -216,14 +135,14 @@ export default async function AboutPage() {
         </Container>
       </section>
 
-      <section className="dark-surface bg-text py-16 text-background md:py-20">
+      <section className="bg-surface text-text py-16 md:py-20">
         <Container>
           <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
               <h2 className="font-display text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
                 {t.about.closingTitle}
               </h2>
-              <p className="mt-4 text-base leading-relaxed text-background/70">
+              <p className="mt-4 text-base leading-relaxed text-text/70">
                 {t.about.closingLede}
               </p>
             </div>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Container, Section, SectionHeading } from "@/components/layout/primitives";
 import { ProductCard } from "@/components/shop/product-card";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -11,36 +12,39 @@ export async function ProductsPreview({ products }: { products: Product[] }) {
   return (
     <Section tone="sunken">
       <Container>
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading
-            eyebrow={t.products.eyebrow}
-            eyebrowRule={false}
-            title={t.products.title}
-            lede={t.products.lede}
-          />
-          <ButtonLink
-            href="/shop"
-            variant="outline"
-            size="sm"
-            className="rounded-full border-2 border-border-strong bg-surface px-5 font-semibold shadow-xs transition-transform duration-150 hover:scale-105 active:scale-100"
-          >
-            {t.products.button}
-          </ButtonLink>
-        </div>
+        <SectionHeading
+          index="05"
+          eyebrow={t.products.eyebrow}
+          title={t.products.title}
+          lede={t.products.lede}
+          action={
+            <Link
+              href="/shop"
+              className="group inline-flex min-h-11 items-center gap-2 font-label text-sm font-medium text-text transition-colors hover:text-text"
+            >
+              {t.products.button}
+              <span
+                aria-hidden="true"
+                className="h-0.5 w-6 bg-text transition-[width] duration-150 ease-out group-hover:w-10"
+              />
+            </Link>
+          }
+        />
 
         {products.length > 0 ? (
-          <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid items-start gap-6 md:grid-cols-2 lg:grid-cols-3">
             {products.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
+                index={index}
                 priority={index < 3}
               />
             ))}
           </div>
         ) : (
           <EmptyState
-            className="mt-12"
+            className="mt-10"
             title={t.products.emptyTitle}
             description={t.products.emptyDescription}
             action={

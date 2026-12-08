@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, FileText, Layers, MonitorSmartphone } from "lucide-react";
+import { ArrowLeft, FileText, Layers } from "lucide-react";
 import { Container, Eyebrow, Section } from "@/components/layout/primitives";
 import { AddToCartButton } from "@/components/shop/add-to-cart-button";
 import { Price } from "@/components/common/primitives";
@@ -69,8 +69,8 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
       : null,
     product.compatibility
       ? {
-          icon: MonitorSmartphone,
-          label: t.shop.compatibility,
+          icon: FileText,
+          label: t.shop.printFormat,
           value: product.compatibility,
         }
       : null,
@@ -208,14 +208,14 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
           </Container>
         </Section>
 
-        <section className="dark-surface bg-text py-16 text-background md:py-20">
+        <section className="bg-surface text-text py-16 md:py-20">
           <Container>
             <div className="flex flex-col items-start gap-8 lg:flex-row lg:items-center lg:justify-between">
               <div className="max-w-xl">
                 <h2 className="font-display text-[clamp(1.75rem,4vw,2.75rem)] leading-[1.1] font-semibold tracking-[-0.02em] text-balance">
                   {t.shop.customTitle}
                 </h2>
-                <p className="mt-4 text-base leading-relaxed text-background/70">
+                <p className="mt-4 text-base leading-relaxed text-text/70">
                   {t.shop.customLede}
                 </p>
               </div>

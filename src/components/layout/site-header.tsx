@@ -8,24 +8,35 @@ import { ButtonLink } from "@/components/ui/button-link";
 import { getDictionary } from "@/lib/i18n/server";
 import type { SiteSettings } from "@/types/models";
 
+/**
+ * The header.
+ *
+ * White paper, one hairline underneath, no blur and no shadow. Every control in
+ * the row is the same 44px square with the same hover wash; the only thing that
+ * looks different is the primary action, and that is the point.
+ *
+ * Below 640px the labelled action does not fit next to the four controls, so it
+ * lives in the drawer at full width and in the accent colour. That is a
+ * deliberate breakpoint decision, not an omission.
+ */
 export async function SiteHeader({ settings }: { settings: SiteSettings }) {
   const t = await getDictionary();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/95 shadow-[0_1px_3px_rgba(36,53,44,0.03)] backdrop-blur-sm">
+    <header className="sticky top-0 z-40 border-b border-border bg-background">
       <Container>
         <div className="flex h-16 items-center justify-between gap-2 md:h-[4.5rem] md:gap-6 xl:grid xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
           <Link
             href="/"
             aria-label={t.nav.home}
-            className="inline-flex min-h-11 items-center rounded-sm transition-opacity hover:opacity-80 xl:justify-self-start"
+            className="inline-flex min-h-11 items-center transition-opacity hover:opacity-70 xl:justify-self-start"
           >
             <Logo logoUrl={settings.logoUrl} size="md" />
           </Link>
 
           <SiteNav />
 
-          <div className="relative flex items-center gap-2 xl:justify-self-end">
+          <div className="relative flex items-center gap-1 xl:justify-self-end">
             <LocaleToggle className="hidden sm:flex" />
             <ProductSearch />
             <CartLink />
@@ -33,14 +44,11 @@ export async function SiteHeader({ settings }: { settings: SiteSettings }) {
               href="/contact"
               size="sm"
               variant="primary"
-              className="hidden rounded-full border-2 border-primary px-5 font-semibold shadow-xs transition-transform duration-150 hover:scale-105 active:scale-100 sm:inline-flex"
+              className="hidden sm:inline-flex"
             >
               {t.nav.startProject}
             </ButtonLink>
-            <MobileNav
-              logoUrl={settings.logoUrl}
-              email={settings.email}
-            />
+            <MobileNav logoUrl={settings.logoUrl} email={settings.email} />
           </div>
         </div>
       </Container>

@@ -6,7 +6,7 @@ const TONES = {
   success: "bg-success-surface text-success",
   warning: "bg-warning-surface text-warning",
   danger: "bg-danger-surface text-danger",
-  secondary: "bg-pink/15 text-pink-ink",
+  secondary: "bg-accent/15 text-accent-ink",
 } as const;
 
 /** Compact status pill for admin tables. */

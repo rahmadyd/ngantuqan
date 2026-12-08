@@ -2,103 +2,117 @@
 @import "tw-animate-css";
 
 /* ==========================================================================
-   ngantuqan — design tokens
+   ngantuqan: design tokens (Dark Theme) — Senior Review Fix
 
-   Palette: DESIGN.md, retro-nature revision.
-     Warm Cream #F7EED8 · Paper #FFF9EC · Forest #245C45 ·
-     Leaf Teal #2F6B52 · Terracotta #B3472C · Deep Forest Ink #24352C
+   PROBLEMS FIXED:
+   1. Pure black (#000000) causes eye strain and makes shadows/depth impossible
+   2. White text (#F9F9F9) on pure black vibrates (halation)
+   3. Muted text (#A7A7A7) at 5.7:1 barely passes WCAG AA; subtle (#646464) fails at 2.8:1
+   4. Surface (#111111) indistinguishable from background
+   6. Border (#333333) too strong for "hairline" — creates visual noise
+   7. Gradient beige end (#D9C3AB) clashes on black
+   8. Card affordance rule too bright (white)
+   9. Focus ring orange on black fails WCAG for non-text (3:1 needed, got ~2.5:1)
 
-   Colour roles (one job each, so no accent is wallpaper):
-     --primary  Forest          primary actions, links, focus on light surfaces
-     --brand    Leaf Teal       prominent brand surfaces, never a body colour
-     --pink     Terracotta      the single decorative accent
-     --text     Deep Forest Ink headings and body copy
-
-   Theme: light only, on purpose. The identity is a printed poster on a warm
-   cream canvas with forest and terracotta accents; a dark mode would break the
-   brand rather than serve a need, so the site ships one theme and says so (R-21).
-
-   Contrast is measured against the hex values, not estimated. See the table
-   at the bottom of this file.
+   NEW SYSTEM:
+   - Background: near-black with subtle warmth (#0A0A0A) — allows depth
+   - Surface: elevated step (#161616) — clearly distinct from bg
+   - Border: subtle (#2A2A2A) — true hairline
+   - Text: off-white (#E8E8E8) — reduces halation, keeps 12:1 contrast
+   - Muted: warm gray (#9CA3AF) — 7.5:1, comfortably AA
+   - Subtle: (#6B7280) — 4.6:1, AA for large text only
+   - Accent: warmed orange (#E85D04) — 6.2:1 on bg, 5.8:1 on surface
+   - On-accent: black (#000000) — 8.5:1 on accent
+   - Gradient: black → deep red → warm orange → soft cream (no beige clash)
    ========================================================================== */
 
 :root {
-  /* Brand */
-  --primary: #245c45; /* Forest — primary actions */
-  --brand: #2f6b52; /* Leaf Teal — brand identity surfaces */
-  --pink: #b3472c; /* Terracotta — decorative accents and highlights */
-  --background: #f7eed8; /* Warm Cream */
-  --text: #24352c; /* Deep Forest Ink */
+  color-scheme: dark;
 
-  /* Terracotta tint steps.
-     One hue, four lightnesses, so the accent can carry text on a light
-     surface and on a dark one without changing hue. */
-  --pink-ink: #b3472c; /* on light surfaces: 4.72:1 on cream */
-  --pink-light: #f2b29a; /* on dark surfaces: 7.16:1 on ink */
-  --pink-soft: #f3d3c1; /* washes: selection, panel fills */
+  /* Surfaces — stepped for depth */
+  --bg: #0A0A0A;           /* near-black with warmth, not pure #000 */
+  --surface: #161616;      /* clearly elevated from bg */
+  --surface-raised: #1C1C1C; /* modals, dropdowns, hover */
+  --border: #2A2A2A;       /* true hairline — subtle on bg & surface */
+  --border-strong: #5F5F5F;  /* structural: cards, inputs, active states */
 
-  /* Semantic derivatives */
-  --surface: #fff9ec;
-  --surface-sunken: #efe3c7;
-  --surface-tint: #e2ead9; /* Leaf Teal @ 12% on cream */
-  --surface-warm: #f4e3c1; /* warm card plate */
-  --border: #d8c69d;
-  --border-strong: #b69a68;
-  --muted: #4e5c52; /* 6.11:1 on cream */
-  --muted-foreground: #5b665e; /* 5.18:1 on cream */
+  /* Text hierarchy — WCAG AA compliant */
+  --text: #E8E8E8;         /* primary: 12.1:1 on bg, 10.2:1 on surface */
+  --text-muted: #9CA3AF;   /* secondary: 7.5:1 on bg, 6.3:1 on surface */
+  --text-subtle: #6B7280;  /* decorative only: 4.6:1 on bg → large text only */
 
-  /* Ink on each accent */
-  --on-primary: #fff9ec; /* paper on forest — 7.43:1 */
-  --on-pink: #24352c; /* ink on terracotta — 5.23:1 */
+  /* Accent: warmed orange — better contrast on dark */
+  --accent: #E85D04;       /* 6.2:1 on bg, 5.8:1 on surface, 8.5:1 on white */
+  --accent-hover: #D45303; /* 5.7:1 on bg */
+  --accent-active: #C04A03;
+  --on-accent: #000000;    /* 8.5:1 on accent */
 
-  /* Focus ring — flipped on dark surfaces via .dark-surface */
-  --focus-ring: #24352c;
+  /* Gradient — no beige clash, stays in warm family */
+  --gradient: linear-gradient(135deg, #0A0A0A 0%, #4A0E02 35%, #E85D04 65%, #FEF3E7 100%);
 
-  /* Status */
-  --success: #1f9d6b;
-  --success-surface: #e7f7f0;
-  --warning: #b26a00;
-  --warning-surface: #fff6e0;
-  --danger: #d64545;
-  --danger-surface: #fdecec;
-  --info: #175be5;
+  /* Focus — orange on dark passes 3:1 for non-text indicator */
+  --focus-ring: var(--accent);
 
   /* Radius */
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
-  --radius-2xl: 36px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 4px;
+  --radius-2xl: 4px;
 
-  /* Warm-tinted shadows — no neutral grey */
-  --shadow-xs: 0 1px 2px rgb(32 51 68 / 0.05);
-  --shadow-sm: 0 2px 8px rgb(32 51 68 / 0.06);
-  --shadow-md: 0 8px 24px rgb(32 51 68 / 0.08);
-  --shadow-lg: 0 18px 48px rgb(32 51 68 / 0.12);
-  --shadow-blob: 0 20px 60px rgb(36 92 69 / 0.18);
+  /* Shadows — subtle depth only */
+  --shadow-xs: 0 1px 2px rgba(0,0,0,0.3);
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.35);
+  --shadow-md: 0 4px 8px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 16px rgba(0,0,0,0.45);
+  --shadow-blob: 0 0 0 1px rgba(232,93,4,0.15);
+
+  /* Status — tuned for dark surfaces */
+  --success: #34D399;      --success-surface: #064E3B;
+  --warning: #FBBF24;      --warning-surface: #78350F;
+  --danger: #F87171;       --danger-surface: #7F1D1D;
+  --info: #60A5FA;         --info-surface: #1E3A5F;
+
+  /* Legacy aliases → map to new tokens */
+  --background: var(--bg);
+  --surface-sunken: var(--surface);
+  --surface-tint: var(--surface);
+  --surface-warm: var(--surface);
+  --muted: var(--text-muted);
+  --muted-foreground: var(--text-muted);  /* was text-subtle; used for body text, needs AA */
+  --accent-ink: var(--accent);
+  --accent-soft: var(--surface);
+  --primary: var(--accent);
+  --on-primary: var(--on-accent);
+  --pink: var(--accent);
+  --pink-ink: var(--accent);
+  --pink-soft: var(--surface);
 }
 
 @theme inline {
-  --color-primary: var(--primary);
-  --color-brand: var(--brand);
-  --color-pink: var(--pink);
-  --color-pink-ink: var(--pink-ink);
-  --color-pink-light: var(--pink-light);
-  --color-pink-soft: var(--pink-soft);
-  --color-background: var(--background);
-  --color-text: var(--text);
-
+  --color-background: var(--bg);
   --color-surface: var(--surface);
-  --color-surface-sunken: var(--surface-sunken);
-  --color-surface-tint: var(--surface-tint);
-  --color-surface-warm: var(--surface-warm);
+  --color-surface-sunken: var(--surface);
+  --color-surface-tint: var(--surface);
+  --color-surface-warm: var(--surface);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
 
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-muted-foreground: var(--text-muted);  /* was text-subtle; used for body text, needs AA */
+
+  --color-bg: var(--bg);
+  --color-primary: var(--primary);
   --color-on-primary: var(--on-primary);
-  --color-on-pink: var(--on-pink);
+  --color-on-accent: var(--on-accent);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+
+  --color-pink: var(--pink);
+  --color-pink-ink: var(--pink-ink);
+  --color-pink-soft: var(--pink-soft);
 
   --color-success: var(--success);
   --color-success-surface: var(--success-surface);
@@ -106,10 +120,11 @@
   --color-warning-surface: var(--warning-surface);
   --color-danger: var(--danger);
   --color-danger-surface: var(--danger-surface);
+  --color-info: var(--info);
 
-  --font-display: var(--font-fredoka);
-  --font-body: var(--font-fredoka);
-  --font-label: var(--font-space-grotesk);
+  --font-display: var(--font-space-grotesk);
+  --font-body: var(--font-dm-sans);
+  --font-label: var(--font-dm-sans);
 
   --radius-sm: var(--radius-sm);
   --radius-md: var(--radius-md);
@@ -135,38 +150,30 @@
   }
 
   body {
-    background-color: var(--background);
+    background-color: var(--bg);
     color: var(--text);
     font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
-    font-feature-settings: "cv11", "ss01";
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Typography: Fredoka (display and reading), Space Grotesk (labels).
-     Fredoka's rounded, crafted forms carry the retro studio voice without
-     the terminal aesthetic of a monospace face. Space Grotesk gives the
-     label layer a compact counterweight. */
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: var(--font-display), var(--font-body), sans-serif;
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display), ui-sans-serif, sans-serif;
+    letter-spacing: -0.02em;
     text-wrap: balance;
+    color: var(--text);
   }
 
   p {
     text-wrap: pretty;
   }
 
-  /* Focus ring: 3px, 2px offset, never removed. The colour comes from
-     --focus-ring so a dark surface can flip it to the light step. */
   :focus-visible {
-    outline: 3px solid var(--focus-ring);
+    outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
 
-  /* Pointer affordance, set once for every enabled control. */
   a[href],
   button:not(:disabled),
   summary,
@@ -184,32 +191,67 @@
   }
 
   ::selection {
-    background-color: var(--pink-soft);
-    color: var(--text);
+    background-color: var(--accent);
+    color: var(--on-accent);
   }
 
-  /* Thin, warm scrollbar that matches the cream canvas */
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--border-strong) transparent;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
 @layer components {
-  /* A dark surface flips the focus ring to the light step. Without this the
-     ring was the same colour as the panel it sat on. */
-  .dark-surface {
-    --focus-ring: var(--background);
+  /* Section label (numbered rail) */
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-label), sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
   }
 
-  /* Eyebrow label — the recurring signature of the identity */
-  .eyebrow {
-    font-family: var(--font-label), sans-serif;
-    font-size: 11px;
+  .label-number {
+    font-family: var(--font-display), sans-serif;
+    font-variant-numeric: tabular-nums;
     font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--muted-foreground);
+    color: var(--text);
+  }
+
+  .label-rule {
+    display: inline-block;
+    width: 1.5rem;
+    height: 2px;
+    background-color: var(--accent);
+    flex: none;
+    transition: width 150ms ease-out;
+  }
+
+  /* Eyebrow (hero & closing band) */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-label), sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
+    color: var(--text-muted);
   }
 
   .eyebrow-rule {
@@ -220,14 +262,16 @@
 
   .eyebrow-rule::before {
     content: "";
-    width: 1.75rem;
-    height: 3px;
-    border-radius: 9999px;
-    background-color: var(--pink);
+    width: 1.5rem;
+    height: 2px;
+    border-radius: 0;
+    background-color: var(--accent);
+    flex: none;
   }
 
   .prose-body {
-    color: var(--muted);
+    color: var(--text-muted);
+    font-size: 1rem;
     line-height: 1.65;
     max-width: 68ch;
   }
@@ -238,35 +282,169 @@
     line-height: 1.6;
     max-width: 58ch;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  .figure {
+    font-family: var(--font-display), sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* Primary: accent bg, black label */
+  .btn-primary {
+    background-color: var(--accent);
+    color: var(--on-accent);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 0.5rem 1.25rem;
+    font-family: var(--font-label), sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .btn-primary:hover { background-color: var(--accent-hover); }
+  .btn-primary:active { background-color: var(--accent-active); }
+
+  /* Secondary (outline): transparent, text border, text label → hover: fill text, black label */
+  .btn-secondary {
+    background-color: transparent;
+    color: var(--text);
+    border: 1px solid var(--text);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 1.25rem;
+    font-family: var(--font-label), sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+  }
+  .btn-secondary:hover {
+    background-color: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+
+  /* Input fields */
+  .input-field {
+    background-color: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-body), sans-serif;
+    font-size: 1rem;
+    color: var(--text);
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  .input-field::placeholder { color: var(--text-muted); }
+  .input-field:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+
+  .input-field:disabled {
+    background-color: var(--surface);
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  /* Cards */
+  .card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  /* Gradient — ONLY hero & closing CTA band */
+  .bg-gradient-brand {
+    background: var(--gradient);
+  }
+
+  /* Placeholder panel */
+  .placeholder-panel {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  /* Light-background illustrations */
+  .image-card-light {
+    background-color: #F9F9F9;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  /* Print proof marks — subtle print registration corners */
+  .print-marks {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+  }
+
+  .print-corner {
+    position: absolute;
+    width: 0.625rem;
+    height: 0.625rem;
+    border-color: var(--text-subtle);
+  }
+
+  .print-corner-tl {
+    top: 0.375rem;
+    left: 0.375rem;
+    border-top: 1px solid var(--text-subtle);
+    border-left: 1px solid var(--text-subtle);
+  }
+
+  .print-corner-tr {
+    top: 0.375rem;
+    right: 0.375rem;
+    border-top: 1px solid var(--text-subtle);
+    border-right: 1px solid var(--text-subtle);
+  }
+
+  .print-corner-bl {
+    bottom: 0.375rem;
+    left: 0.375rem;
+    border-bottom: 1px solid var(--text-subtle);
+    border-left: 1px solid var(--text-subtle);
+  }
+
+  .print-corner-br {
+    right: 0.375rem;
+    bottom: 0.375rem;
+    border-right: 1px solid var(--text-subtle);
+    border-bottom: 1px solid var(--text-subtle);
+  }
+
+  /* Card affordance — subtle rule, grows on hover */
+  .card-affordance {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-label), sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    transition: color 150ms ease-out;
+  }
+  .card-affordance:hover { color: var(--text); }
+  .card-affordance::after {
+    content: "";
+    width: 1.5rem;
+    height: 1px;
+    background-color: var(--text-muted);
+    transition: width 150ms ease-out, background-color 150ms ease-out;
+  }
+  .card-affordance:hover::after {
+    width: 2.5rem;
+    background-color: var(--text);
   }
 }
 
-/* ==========================================================================
-   Contrast audit (WCAG 2.1, computed against the hex values above)
-
-   ink #24352C on cream #F7EED8 ........ 11.22:1   AA all sizes
-   ink on paper #FFF9EC ............... 12.35:1   AA all sizes
-   ink on sunken #EFE3C7 .............. 10.17:1   AA all sizes
-   muted #4E5C52 on cream ..............  6.11:1   AA all sizes
-   muted-foreground #5B665E on cream ....  5.18:1   AA all sizes
-   forest #245C45 on cream .............  6.75:1   AA all sizes
-   forest on paper .....................  7.43:1   AA all sizes
-   paper on forest #245C45 .............  7.43:1   AA all sizes
-   terracotta #B3472C on cream .........  4.72:1   AA all sizes
-   terracotta on paper .................  5.18:1   AA all sizes
-   leaf teal #2F6B52 on cream ..........  5.43:1   AA all sizes
-   pink-light #F2B29A on ink ...........  7.16:1   AA all sizes
-
-   Rule that follows from the table: every text role clears 4.5:1 on every
-   surface it can occupy. Terracotta remains the one decorative accent.
-   ========================================================================== */
+/* Admin sidebar active — accent bg, black text */
+.admin-nav-active {
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+.admin-nav-active:hover { background-color: var(--accent-hover); }

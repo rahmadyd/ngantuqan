@@ -29,7 +29,7 @@ export function Skeleton({
   return (
     <div
       aria-hidden="true"
-      className={cn("animate-pulse rounded-md bg-surface-sunken", className)}
+      className={cn("animate-pulse rounded-sm bg-surface-sunken", className)}
       {...props}
     />
   );
@@ -45,16 +45,22 @@ export function FilterSkeleton() {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center gap-2">
-        <Skeleton className="h-10 w-24 rounded-full" />
-        <Skeleton className="h-10 w-36 rounded-full" />
-        <Skeleton className="h-10 w-28 rounded-full" />
-        <Skeleton className="h-10 w-32 rounded-full" />
+        <Skeleton className="h-11 w-24" />
+        <Skeleton className="h-11 w-36" />
+        <Skeleton className="h-11 w-28" />
+        <Skeleton className="h-11 w-32" />
       </div>
       <Skeleton className="h-11 w-full max-w-sm" />
     </div>
   );
 }
 
+/**
+ * The empty state.
+ *
+ * A dashed hairline marks "nothing here yet" without becoming a card, so it
+ * reads as a state rather than as content.
+ */
 export function EmptyState({
   icon: Icon,
   title,
@@ -71,13 +77,13 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-lg border border-dashed border-border-strong bg-surface px-6 py-16 text-center",
+        "flex flex-col items-center justify-center rounded-md border border-dashed border-border bg-surface px-6 py-16 text-center",
         className,
       )}
     >
       {Icon ? (
-        <div className="mb-4 flex size-14 items-center justify-center rounded-full bg-surface-tint">
-          <Icon className="size-6 text-primary" />
+        <div className="mb-4 flex size-12 items-center justify-center rounded-md bg-surface-sunken">
+          <Icon className="size-5 text-text" />
         </div>
       ) : null}
       <p className="font-display text-lg font-semibold text-text">{title}</p>
@@ -99,7 +105,7 @@ export function Alert({
   className?: string;
 }) {
   const styles = {
-    info: "border-primary/30 bg-surface-tint text-text",
+    info: "border-border-strong bg-surface text-text",
     success: "border-success/30 bg-success-surface text-text",
     warning: "border-warning/30 bg-warning-surface text-text",
     danger: "border-danger/30 bg-danger-surface text-text",

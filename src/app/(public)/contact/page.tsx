@@ -93,7 +93,7 @@ export default async function ContactPage() {
             </div>
 
             <aside className="lg:col-span-5 lg:pt-2">
-              <div className="rounded-xl bg-pink-soft p-7">
+              <div className="rounded-xl bg-accent-soft p-7">
                 <h2 className="font-display text-xl font-semibold text-text">
                   {t.contact.packageTitle}
                 </h2>
@@ -102,7 +102,7 @@ export default async function ContactPage() {
                 </p>
                 <Link
                   href="/services"
-                  className="mt-5 inline-flex items-center gap-1.5 font-label text-sm font-medium text-text underline decoration-pink decoration-2 underline-offset-4 hover:underline"
+                  className="mt-5 inline-flex items-center gap-1.5 font-label text-sm font-medium text-text underline decoration-text decoration-2 underline-offset-4 hover:underline"
                 >
                   {t.contact.packageLink}
                   <span aria-hidden="true">→</span>
@@ -118,7 +118,7 @@ export default async function ContactPage() {
                 </p>
                 <Link
                   href="/shop"
-                  className="mt-5 inline-flex items-center gap-1.5 font-label text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  className="mt-5 inline-flex items-center gap-1.5 font-label text-sm font-medium text-text underline decoration-text decoration-2 underline-offset-4 hover:underline"
                 >
                   {t.contact.templateLink}
                   <span aria-hidden="true">→</span>

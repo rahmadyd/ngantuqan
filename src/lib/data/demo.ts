@@ -8,7 +8,7 @@ import type {
 } from "@/types/models";
 
 /**
- * DEMONSTRATION DATA — clearly marked per master_design.md §15.
+ * DEMONSTRATION DATA: clearly marked per master_design.md §15.
  *
  * This module is the fallback used ONLY when Supabase credentials are absent,
  * so the site can be reviewed and built without a live project. Every record
@@ -38,7 +38,7 @@ export const DEMO_CATEGORIES: Category[] = [
     name: "Branding",
     slug: "branding",
     type: "PORTFOLIO",
-    description: "Identity work — marks, systems, and guidelines.",
+    description: "Identity work: marks, systems, and guidelines.",
     translations: {
       id: {
         name: "Branding",
@@ -170,7 +170,7 @@ export const DEMO_CATEGORIES: Category[] = [
 export const DEMO_PROJECTS: Project[] = [
   {
     id: "proj-aurora",
-    title: "DEMO — Aurora Coffee Rebrand",
+    title: "DEMO: Aurora Coffee Rebrand",
     slug: "demo-aurora-coffee-rebrand",
     description:
       "A full identity refresh for a specialty roaster. We rebuilt the mark around a rising-sun arc, paired it with a warm terracotta palette, and shipped a 40-page guideline covering packaging, cups, and store signage.",
@@ -179,7 +179,7 @@ export const DEMO_PROJECTS: Project[] = [
     project_year: 2025,
     is_featured: true,
     is_published: true,
-    seo_title: "Aurora Coffee Rebrand — Brand Identity Case Study",
+    seo_title: "Aurora Coffee Rebrand: Brand Identity Case Study",
     seo_description:
       "How we rebuilt a specialty coffee brand identity, from logo through packaging and signage guidelines.",
     translations: {
@@ -237,7 +237,7 @@ export const DEMO_PROJECTS: Project[] = [
   },
   {
     id: "proj-kiln",
-    title: "DEMO — Kiln Ceramics Social Campaign",
+    title: "DEMO: Kiln Ceramics Social Campaign",
     slug: "demo-kiln-ceramics-social-campaign",
     description:
       "A twelve-week content system for a ceramics studio. We designed a modular grid, a set of 30 editable post frames, and a shoot template so the in-house team could keep publishing without a designer on call.",
@@ -246,7 +246,7 @@ export const DEMO_PROJECTS: Project[] = [
     project_year: 2025,
     is_featured: true,
     is_published: true,
-    seo_title: "Kiln Ceramics Social Campaign — Content System",
+    seo_title: "Kiln Ceramics Social Campaign: Content System",
     seo_description:
       "A modular social media system that let a ceramics studio publish consistently without external design support.",
     translations: {
@@ -293,7 +293,7 @@ export const DEMO_PROJECTS: Project[] = [
   },
   {
     id: "proj-northwind",
-    title: "DEMO — Northwind Pitch Deck",
+    title: "DEMO: Northwind Pitch Deck",
     slug: "demo-northwind-pitch-deck",
     description:
       "A 28-slide investor deck for a logistics startup. We built a chart system, a typographic hierarchy that survives projector contrast, and a layout the founding team could extend without breaking the rhythm.",
@@ -302,7 +302,7 @@ export const DEMO_PROJECTS: Project[] = [
     project_year: 2024,
     is_featured: true,
     is_published: true,
-    seo_title: "Northwind Pitch Deck — Presentation Design",
+    seo_title: "Northwind Pitch Deck: Presentation Design",
     seo_description:
       "A 28-slide investor deck with a chart system and hierarchy that holds up on a projector.",
     translations: {
@@ -349,7 +349,7 @@ export const DEMO_PROJECTS: Project[] = [
   },
   {
     id: "proj-verde",
-    title: "DEMO — Verde Market Banner Set",
+    title: "DEMO: Verde Market Banner Set",
     slug: "demo-verde-market-banner-set",
     description:
       "A seasonal campaign banner set for an online grocery: eight responsive banners, one grid, and a colour system that let the marketing team swap seasonal accents without a redesign.",
@@ -358,7 +358,7 @@ export const DEMO_PROJECTS: Project[] = [
     project_year: 2024,
     is_featured: false,
     is_published: true,
-    seo_title: "Verde Market Banner Set — Promotional Design",
+    seo_title: "Verde Market Banner Set: Promotional Design",
     seo_description:
       "Eight responsive promotional banners built on one grid and a swappable accent system.",
     translations: {
@@ -394,7 +394,7 @@ export const DEMO_PROJECTS: Project[] = [
   },
   {
     id: "proj-lumen",
-    title: "DEMO — Lumen Banking App UI",
+    title: "DEMO: Lumen Banking App UI",
     slug: "demo-lumen-banking-app-ui",
     description:
       "A design system and 24 screens for a mobile banking app. We focused on a legible transaction list, a two-tap transfer flow, and a colour language for money states that survives colour-blind simulation.",
@@ -403,7 +403,7 @@ export const DEMO_PROJECTS: Project[] = [
     project_year: 2025,
     is_featured: true,
     is_published: true,
-    seo_title: "Lumen Banking App — UI/UX Design",
+    seo_title: "Lumen Banking App: UI/UX Design",
     seo_description:
       "A mobile banking design system and 24 screens built around legibility and fast transfer flows.",
     translations: {
@@ -450,7 +450,7 @@ export const DEMO_PROJECTS: Project[] = [
   },
   {
     id: "proj-halcyon",
-    title: "DEMO — Halcyon Skincare Launch Kit",
+    title: "DEMO: Halcyon Skincare Launch Kit",
     slug: "demo-halcyon-skincare-launch-kit",
     description:
       "Launch assets for a skincare line: a key visual, six social frames, and a one-page product sheet. The brief was to feel clinical without feeling cold, so we leaned on generous whitespace and a single coral accent.",
@@ -459,9 +459,9 @@ export const DEMO_PROJECTS: Project[] = [
     project_year: 2023,
     is_featured: false,
     is_published: true,
-    seo_title: "Halcyon Skincare Launch Kit — Brand Campaign",
+    seo_title: "Halcyon Skincare Launch Kit: Brand Campaign",
     seo_description:
-      "Launch assets for a skincare line — key visual, social frames, and a product sheet.",
+      "Launch assets for a skincare line: key visual, social frames, and a product sheet.",
     translations: {
       id: {
         title: "DEMO: Kit Peluncuran Skincare Halcyon",
@@ -626,7 +626,7 @@ export const DEMO_SERVICES: Service[] = [
     title: "Banner & Promotional Design",
     slug: "banner-promotional-design",
     description:
-      "Campaign artwork that scales across every placement you need — web heroes, display banners, email headers, and paid social — from a single grid.",
+      "Campaign artwork that scales across every placement you need: web heroes, display banners, email headers, and paid social: from a single grid.",
     cover_image: "/images/demo/service-banner.svg",
     deliverables: [
       "Responsive banner set",
@@ -719,7 +719,7 @@ export const DEMO_SERVICES: Service[] = [
     title: "Branding & Visual Identity",
     slug: "branding-visual-identity",
     description:
-      "A logo is a starting point, not an identity. We build the full system — mark, palette, type, and the written rules that keep it consistent after we leave.",
+      "A logo is a starting point, not an identity. We build the full system: mark, palette, type, and the written rules that keep it consistent after we leave.",
     cover_image: "/images/demo/service-branding.svg",
     deliverables: [
       "Logo suite with clear-space rules",
@@ -817,7 +817,7 @@ export const DEMO_SERVICES: Service[] = [
     title: "Presentation Design",
     slug: "presentation-design",
     description:
-      "Decks that read well from the back row. We build the slide system first, then populate it — so you can add a section a week before the meeting without breaking anything.",
+      "Decks that read well from the back row. We build the slide system first, then populate it: so you can add a section a week before the meeting without breaking anything.",
     cover_image: "/images/demo/service-presentation.svg",
     deliverables: [
       "Slide master and layout system",
@@ -1007,7 +1007,7 @@ export const DEMO_SERVICES: Service[] = [
 export const DEMO_PRODUCTS: Product[] = [
   {
     id: "prod-aurora-story",
-    title: "DEMO — Aurora Story Template Kit",
+    title: "DEMO: Aurora Story Template Kit",
     slug: "demo-aurora-story-template-kit",
     description:
       "Thirty editable story frames built on a single editorial grid. Change the accent colour once and every frame follows. Includes a highlight cover, quote card, product frame, and a poll layout.",
@@ -1064,7 +1064,7 @@ export const DEMO_PRODUCTS: Product[] = [
   },
   {
     id: "prod-pitch",
-    title: "DEMO — Pitch Deck Template",
+    title: "DEMO: Pitch Deck Template",
     slug: "demo-pitch-deck-template",
     description:
       "A 40-slide investor deck template with a chart system, a financial table style, and layouts for team, roadmap, traction, and the ask. Fully editable.",
@@ -1110,7 +1110,7 @@ export const DEMO_PRODUCTS: Product[] = [
   },
   {
     id: "prod-poster",
-    title: "DEMO — Poster Set: Bold Type",
+    title: "DEMO: Poster Set: Bold Type",
     slug: "demo-poster-set-bold-type",
     description:
       "Twelve A3 and A2 poster layouts built around expressive typography. Two-column grid, oversized numerals, and a colour system with print-safe CMYK values.",
@@ -1156,7 +1156,7 @@ export const DEMO_PRODUCTS: Product[] = [
   },
   {
     id: "prod-canva",
-    title: "DEMO — Canva Starter Bundle",
+    title: "DEMO: Canva Starter Bundle",
     slug: "demo-canva-starter-bundle",
     description:
       "Forty-two Canva-sized layouts for social posts, stories, and pins. Set the brand palette once and every template picks it up.",
@@ -1202,7 +1202,7 @@ export const DEMO_PRODUCTS: Product[] = [
   },
   {
     id: "prod-icons",
-    title: "DEMO — Soft Geometry Icon Pack",
+    title: "DEMO: Soft Geometry Icon Pack",
     slug: "demo-soft-geometry-icon-pack",
     description:
       "One hundred and twenty icons drawn on a 2px grid with rounded caps. Ships as SVG, Figma components, and a PNG set for pitch decks.",
@@ -1248,7 +1248,7 @@ export const DEMO_PRODUCTS: Product[] = [
   },
   {
     id: "prod-brand-kit",
-    title: "DEMO — Mini Brand Kit",
+    title: "DEMO: Mini Brand Kit",
     slug: "demo-mini-brand-kit",
     description:
       "A compact brand kit for a new venture: a logo grid, colour swatches, type pairing, and ten social templates. A sensible start before a full identity.",
@@ -1298,7 +1298,7 @@ export const DEMO_TESTIMONIALS: Testimonial[] = [
   {
     id: "test-1",
     customer_name: "DEMO Sample Client",
-    customer_role: "DEMO — Brand owner",
+    customer_role: "DEMO: Brand owner",
     content:
       "The brief was clear, the questions were sharper than ours, and the delivery came two days early. The guideline document is the part we actually use every week.",
     translations: {
@@ -1315,16 +1315,16 @@ export const DEMO_TESTIMONIALS: Testimonial[] = [
     is_published: true,
     project: {
       id: "proj-aurora",
-      title: "DEMO — Aurora Coffee Rebrand",
+      title: "DEMO: Aurora Coffee Rebrand",
       slug: "demo-aurora-coffee-rebrand",
     },
   },
   {
     id: "test-2",
     customer_name: "DEMO Sample Client",
-    customer_role: "DEMO — Marketing lead",
+    customer_role: "DEMO: Marketing lead",
     content:
-      "We went from a blank page every Monday to a system the team runs itself. The templates are the work — everything else was just setup.",
+      "We went from a blank page every Monday to a system the team runs itself. The templates are the work: everything else was just setup.",
     translations: {
       id: {
         customer_name: "DEMO Klien Contoh",
@@ -1339,14 +1339,14 @@ export const DEMO_TESTIMONIALS: Testimonial[] = [
     is_published: true,
     project: {
       id: "proj-kiln",
-      title: "DEMO — Kiln Ceramics Social Campaign",
+      title: "DEMO: Kiln Ceramics Social Campaign",
       slug: "demo-kiln-ceramics-social-campaign",
     },
   },
   {
     id: "test-3",
     customer_name: "DEMO Sample Client",
-    customer_role: "DEMO — Founder",
+    customer_role: "DEMO: Founder",
     content:
       "Our deck used to be rebuilt from scratch for every meeting. Now we add slides to the master and it still looks like one document.",
     translations: {
@@ -1363,14 +1363,14 @@ export const DEMO_TESTIMONIALS: Testimonial[] = [
     is_published: true,
     project: {
       id: "proj-northwind",
-      title: "DEMO — Northwind Pitch Deck",
+      title: "DEMO: Northwind Pitch Deck",
       slug: "demo-northwind-pitch-deck",
     },
   },
   {
     id: "test-4",
     customer_name: "DEMO Sample Client",
-    customer_role: "DEMO — Product lead",
+    customer_role: "DEMO: Product lead",
     content:
       "The transfer flow went from five screens to two, and support tickets about it dropped. That is the whole review.",
     translations: {
@@ -1387,7 +1387,7 @@ export const DEMO_TESTIMONIALS: Testimonial[] = [
     is_published: true,
     project: {
       id: "proj-lumen",
-      title: "DEMO — Lumen Banking App UI",
+      title: "DEMO: Lumen Banking App UI",
       slug: "demo-lumen-banking-app-ui",
     },
   },
@@ -1398,6 +1398,7 @@ export const DEMO_SETTINGS: SiteSettings = {
   tagline: "Creative Design Studio & Digital Marketplace",
   email: "hello@ngantuqan.studio",
   logoUrl: null,
+  faviconUrl: null,
   socials: [
     { platform: "Instagram", url: "https://instagram.com/ngantuqan" },
     { platform: "Behance", url: "https://behance.net/ngantuqan" },

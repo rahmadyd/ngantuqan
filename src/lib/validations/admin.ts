@@ -219,6 +219,7 @@ export const studioSettingsSchema = z.object({
   tagline: trimmed.min(1, "A tagline is required.").max(200),
   email: z.string().trim().email("Enter a valid email address."),
   logoUrl: optionalText,
+  faviconUrl: optionalText,
   footerNote: z.string().optional().default(""),
 });
 

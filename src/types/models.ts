@@ -111,6 +111,7 @@ export interface SiteSettings {
   tagline: string;
   email: string;
   logoUrl: string | null;
+  faviconUrl: string | null;
   socials: { platform: string; url: string }[];
   footerNote: string;
   translations?: Translations;

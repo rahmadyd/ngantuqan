@@ -5,34 +5,44 @@ import { shouldPrefetch } from "@/lib/prefetch";
 
 type ButtonVariant =
   | "primary"
+  | "accent"
   | "cream"
   | "outline"
   | "ghost"
-  | "danger";
+  | "danger"
+  | "link";
 
-type ButtonSize = "sm" | "md" | "lg";
+type ButtonSize = "sm" | "md" | "lg" | "icon";
 
+/**
+ * Link styled as a button, sharing one visual language with <Button>.
+ *
+ * Dark theme roles:
+ * - primary: orange fill, black label. One per page.
+ * - outline: transparent, white border, white label. Hover: white fill, black label.
+ * - accent: orange fill, white label.
+ * - ghost: white label, hover: surface bg.
+ * - cream: for gradient bands. White border, transparent bg, white label.
+ * - danger: red fill, white label.
+ * - link: orange text, underline on hover.
+ */
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: "bg-primary text-on-primary hover:bg-primary/90",
-  // The cream step is for dark panels: paper on cream is 12.35:1, and a forest
-  // button there would lose its role as the action colour.
-  cream: "bg-background text-text hover:bg-background/90",
-  outline:
-    "border-2 border-text bg-transparent text-text hover:bg-text hover:text-background",
-  ghost: "text-text hover:bg-surface-sunken",
-  danger: "bg-danger text-white hover:bg-danger/90",
+  primary: "bg-accent text-on-accent hover:bg-accent/90 active:bg-accent/80",
+  accent: "bg-accent text-text hover:bg-accent/90 active:bg-accent/80",
+  cream: "border border-text bg-transparent text-text hover:bg-text/10 active:bg-text/20",
+  outline: "border border-text bg-transparent text-text hover:bg-text hover:text-bg active:bg-text/80",
+  ghost: "text-text hover:bg-surface active:bg-surface/80",
+  danger: "bg-danger text-text hover:bg-danger/90 active:bg-danger/80",
+  link: "h-auto px-0 text-accent underline-offset-4 hover:underline",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
   sm: "h-11 px-4 text-xs",
   md: "h-11 px-5",
-  lg: "h-13 px-7 text-base",
+  lg: "h-12 px-6",
+  icon: "size-11",
 };
 
-/**
- * Link styled as a button. Used for every CTA so navigation elements share
- * one visual language with <Button>.
- */
 export function ButtonLink({
   href,
   variant = "primary",
@@ -52,8 +62,8 @@ export function ButtonLink({
       href={href}
       prefetch={shouldPrefetch(href)}
       className={cn(
-        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-label font-medium transition-[background-color,color,border-color,box-shadow,transform] duration-150 ease-out",
-        "focus-visible:outline-3 focus-visible:outline-offset-2 active:translate-y-px",
+        "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-label font-medium transition-colors duration-150 ease-out",
+        "focus-visible:outline-2 focus-visible:outline-offset-2",
         "[&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
         variantClasses[variant],
         sizeClasses[size],

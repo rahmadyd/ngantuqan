@@ -2,9 +2,9 @@ import { z } from "zod";
 
 export const INQUIRY_TYPES = [
   { value: "GENERAL", label: "General inquiry" },
-  { value: "DESIGN_SERVICE", label: "Design service" },
-  { value: "COLLABORATION", label: "Collaboration" },
-  { value: "PARTNERSHIP", label: "Partnership" },
+  { value: "ILLUSTRATION", label: "Illustration project" },
+  { value: "LOGO", label: "Logo design" },
+  { value: "CUSTOM", label: "Custom project" },
   { value: "OTHER", label: "Other" },
 ] as const;
 
@@ -26,7 +26,7 @@ export const inquirySchema = z.object({
     .optional()
     .or(z.literal("")),
   inquiryType: z.enum(
-    ["GENERAL", "DESIGN_SERVICE", "COLLABORATION", "PARTNERSHIP", "OTHER"],
+    ["GENERAL", "ILLUSTRATION", "LOGO", "CUSTOM", "OTHER"],
     { message: "Please choose an inquiry type." },
   ),
   subject: z

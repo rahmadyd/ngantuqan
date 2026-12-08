@@ -12,6 +12,7 @@ import { shouldPrefetch } from "@/lib/prefetch";
 import { useLocale } from "@/lib/i18n/client";
 
 const NAV_LINKS = [
+  { href: "/", key: "home" },
   { href: "/work", key: "work" },
   { href: "/services", key: "services" },
   { href: "/shop", key: "shop" },
@@ -96,7 +97,7 @@ export function ProductSearch() {
         aria-hidden={!searchOpen}
         inert={!searchOpen}
         className={cn(
-          "absolute right-0 top-full z-50 mt-3 w-[calc(100vw-2rem)] max-w-[340px] rounded-[2rem] border-2 border-text bg-background p-2 shadow-lg ring-2 ring-text ring-offset-2 ring-offset-background transition-[opacity,transform] duration-150 ease-out",
+          "absolute right-0 top-full z-50 mt-3 w-[calc(100vw-2rem)] max-w-[340px] rounded-md border border-border-strong bg-background p-2 transition-[opacity,transform] duration-150 ease-out",
           searchOpen
             ? "translate-y-0 opacity-100"
             : "pointer-events-none -translate-y-1 opacity-0",
@@ -122,19 +123,21 @@ export function ProductSearch() {
                 onChange={(event) => setSearchTerm(event.target.value)}
                 placeholder={t.shop.searchPlaceholder}
                 autoFocus
-                className="h-11 w-full rounded-full border border-border-strong bg-surface pr-11 pl-4 text-sm text-text shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                className="h-11 w-full rounded-md border border-border-strong bg-surface pr-12 pl-3.5 text-sm text-text transition-colors placeholder:text-muted-foreground focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               />
-              <button
-                type="button"
-                aria-label={t.common.clearSearch}
-                onClick={() => {
-                  setSearchTerm("");
-                  closeSearch(true);
-                }}
-                className="absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface-sunken hover:text-text"
-              >
-                <X aria-hidden="true" className="size-4" />
-              </button>
+              {searchTerm ? (
+                <button
+                  type="button"
+                  aria-label={t.common.clearSearch}
+                  onClick={() => {
+                    setSearchTerm("");
+                    inputRef.current?.focus();
+                  }}
+                  className="absolute top-1/2 right-0 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-sm text-muted transition-colors hover:text-text"
+                >
+                  <X aria-hidden="true" className="size-4" />
+                </button>
+              ) : null}
             </div>
           </form>
         ) : null}
@@ -159,7 +162,7 @@ export function SiteNav() {
             prefetch={shouldPrefetch(link.href)}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "relative inline-flex min-h-11 min-w-11 items-center justify-center rounded-sm px-3 py-2 font-label text-sm font-medium transition-colors duration-150",
+              "relative inline-flex min-h-11 min-w-11 items-center justify-center px-3 py-2 font-label text-sm font-medium transition-colors duration-150",
               active ? "text-text" : "text-muted hover:text-text",
             )}
           >
@@ -167,7 +170,7 @@ export function SiteNav() {
             {active ? (
               <span
                 aria-hidden="true"
-                className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-primary"
+                className="absolute inset-x-3 -bottom-0.5 h-0.5 bg-accent"
               />
             ) : null}
           </Link>
@@ -275,7 +278,7 @@ export function MobileNav({
             role="dialog"
             aria-modal="true"
             aria-label={t.nav.siteMenu}
-            className="absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col bg-background shadow-lg"
+            className="absolute inset-y-0 right-0 flex w-[min(20rem,85vw)] flex-col border-l border-border-strong bg-background"
           >
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <Link href="/" onClick={() => setOpen(false)}>
@@ -304,10 +307,10 @@ export function MobileNav({
                     aria-current={active ? "page" : undefined}
                     onClick={() => setOpen(false)}
                     className={cn(
-                      "rounded-md px-3 py-3 font-display text-xl font-semibold transition-colors",
+                      "border-b border-border px-1 py-3 font-label text-base font-medium transition-colors",
                       active
-                        ? "bg-surface-tint text-primary"
-                        : "text-text hover:bg-surface-sunken",
+                        ? "text-accent-ink"
+                        : "text-text hover:text-accent-ink",
                     )}
                   >
                     {t.nav[link.key]}
@@ -320,7 +323,12 @@ export function MobileNav({
               </div>
 
               <div className="mt-6 border-t border-border pt-6">
-                <ButtonLink href="/contact" size="md" className="w-full">
+                <ButtonLink
+                  href="/contact"
+                  size="md"
+                  variant="accent"
+                  className="w-full"
+                >
                   {t.nav.startProject}
                 </ButtonLink>
               </div>
