@@ -44,6 +44,8 @@ export interface FieldConfig {
   value?: string | number | boolean | null;
   /** The assets the picker offers, for a "media" field. */
   media?: MediaAsset[];
+  /** How the preview crop behaves. Logos and icons usually want "contain". */
+  imageFit?: "cover" | "contain";
   /** The Indonesian wording of this field, keyed by locale then field name. */
   translations?: Record<string, Record<string, string>>;
   /** True when the field's wording is translated for the Indonesian site. */

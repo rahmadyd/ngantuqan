@@ -1,15 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
-import { ImageIcon, Loader2, Upload, X } from "lucide-react";
+import { Eye, ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
 import {
   MediaPickerDialog,
   publicMediaUrlInBrowser,
 } from "@/components/admin/media-picker-dialog";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 import type { MediaAsset } from "@/components/admin/field-config";
 
 /**
@@ -27,6 +27,7 @@ export function MediaField({
   help,
   value,
   assets,
+  fit = "cover",
   error,
 }: {
   id: string;
@@ -35,6 +36,7 @@ export function MediaField({
   help?: string;
   value: string;
   assets: MediaAsset[];
+  fit?: "cover" | "contain";
   error?: string;
 }) {
   const [current, setCurrent] = useState(value);
@@ -44,6 +46,16 @@ export function MediaField({
   const fileRef = useRef<HTMLInputElement>(null);
 
   const selected = library.find((asset) => asset.path === current);
+
+  // A stored value is a storage path, but older rows may hold a full address
+  // or a site-relative path. Build a preview URL without touching the server.
+  const previewUrl =
+    selected?.url ??
+    (current
+      ? isAbsoluteSource(current)
+        ? current
+        : publicMediaUrlInBrowser("public-media", current)
+      : null);
 
   function choose(asset: MediaAsset) {
     setCurrent(asset.path);
@@ -103,20 +115,18 @@ export function MediaField({
 
       <div className="mt-1.5 flex flex-wrap items-start gap-4">
         <div className="relative flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-surface-sunken">
-          {selected?.url ? (
-            <Image
-              src={selected.url}
-              alt={selected.altText ?? selected.fileName}
-              fill
-              sizes="96px"
-              className="object-cover"
-            />
-          ) : current ? (
+          {previewUrl ? (
+            // Plain <img>: the library can hold SVG or ICO, which the image
+            // optimiser may refuse, and a 96px preview has nothing to gain
+            // from optimisation.
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={current}
-              alt=""
-              className="size-full object-cover"
+              src={previewUrl}
+              alt={selected?.altText ?? selected?.fileName ?? `${label} preview`}
+              className={cn(
+                "size-full",
+                fit === "contain" ? "object-contain p-2" : "object-cover",
+              )}
             />
           ) : (
             <ImageIcon aria-hidden="true" className="size-6 text-muted" />
@@ -144,6 +154,18 @@ export function MediaField({
               Upload new
             </Button>
 
+            {previewUrl ? (
+              <a
+                href={previewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
+              >
+                <Eye aria-hidden="true" />
+                View image
+              </a>
+            ) : null}
+
             {current ? (
               <Button
                 type="button"
@@ -151,14 +173,14 @@ export function MediaField({
                 variant="ghost"
                 onClick={() => setCurrent("")}
               >
-                <X aria-hidden="true" />
-                Clear
+                <Trash2 aria-hidden="true" />
+                Remove
               </Button>
             ) : null}
           </div>
 
           <p className="mt-2 truncate font-label text-xs text-muted-foreground">
-            {current || "No image chosen"}
+            {selected?.fileName ?? (current || "No image chosen")}
           </p>
 
           {help ? (
@@ -195,5 +217,13 @@ export function MediaField({
         />
       ) : null}
     </div>
+  );
+}
+
+function isAbsoluteSource(value: string) {
+  return (
+    value.startsWith("/") ||
+    value.startsWith("http://") ||
+    value.startsWith("https://")
   );
 }

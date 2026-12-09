@@ -88,6 +88,7 @@ function Field({
         help={field.help}
         value={String(field.value ?? "")}
         assets={field.media ?? []}
+        fit={field.imageFit ?? "cover"}
         error={error}
       />
     );

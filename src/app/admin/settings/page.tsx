@@ -7,6 +7,7 @@ import {
   type FieldConfig,
 } from "@/components/admin/field-config";
 import { saveStudioSettings } from "@/lib/actions/admin-content";
+import { listMediaAssets } from "@/lib/queries/media";
 import { requireAdmin } from "@/lib/supabase/guards";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate } from "@/lib/utils";
@@ -20,7 +21,7 @@ export default async function AdminSettingsPage() {
   await requireAdmin();
   const supabase = await createClient();
 
-  const [{ data: settings }, { data: profile }] = await Promise.all([
+  const [{ data: settings }, { data: profile }, assets] = await Promise.all([
     supabase
       .from("site_settings")
       .select("setting_key, setting_value, is_public, updated_at")
@@ -30,6 +31,7 @@ export default async function AdminSettingsPage() {
       .select("email, full_name, role")
       .eq("id", (await supabase.auth.getClaims()).data?.claims?.sub ?? "")
       .maybeSingle(),
+    listMediaAssets(supabase),
   ]);
 
   const studio = (
@@ -65,17 +67,21 @@ export default async function AdminSettingsPage() {
     },
     {
       name: "logoUrl",
-      label: "Logo path",
-      type: "text",
-      help: "Leave empty to use the typographic wordmark.",
+      label: "Logo",
+      type: "media",
+      help: "Shown in the header and footer. Leave empty to use the typographic wordmark.",
       value: String(studio.logoUrl ?? ""),
+      media: assets,
+      imageFit: "contain",
     },
     {
       name: "faviconUrl",
-      label: "Favicon path",
-      type: "text",
-      help: "Leave empty to use the default favicon. Recommended: 32x32 .ico or .svg",
+      label: "Favicon",
+      type: "media",
+      help: "Browser tab icon. Leave empty to use the default favicon. A square PNG or SVG works best.",
       value: String(studio.faviconUrl ?? ""),
+      media: assets,
+      imageFit: "contain",
     },
     {
       name: "footerNote",
