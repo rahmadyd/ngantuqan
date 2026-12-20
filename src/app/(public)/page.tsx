@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import PublicLoading from "@/components/public/public-loading";
 import { HeroSection } from "@/components/home/hero-section";
 import { HomeCta } from "@/components/home/home-cta";
 import { ProductsPreview } from "@/components/home/products-preview";
@@ -7,8 +9,9 @@ import { ServicesOverview } from "@/components/home/services-overview";
 import { StudioIntro } from "@/components/home/studio-intro";
 import { Testimonials } from "@/components/home/testimonials";
 import { WhyWorkWithUs } from "@/components/home/why-work-with-us";
-import { getLocale } from "@/lib/i18n/server";
+import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { PageUnavailable } from "@/components/public/page-unavailable";
+import { readHome } from "@/lib/queries/home";
 import { isPageEnabled } from "@/lib/queries/availability";
 import {
   getActiveServices,
@@ -23,18 +26,43 @@ export const metadata: Metadata = {
     "ngantuqan is an independent illustrator creating original artwork.",
 };
 
-export default async function HomePage() {
-  const locale = await getLocale();
+export default function HomePage() {
+  return (
+    <Suspense fallback={<PublicLoading />}>
+      <HomeContent />
+    </Suspense>
+  );
+}
 
+async function HomeContent() {
   if (!(await isPageEnabled("home"))) {
     return <PageUnavailable pageKey="home" />;
   }
 
+  const [t, { sections }] = await Promise.all([getDictionary(), readHome()]);
+  return (
+    <>
+      {sections.hero.visible ? <HeroSection /> : <h1 className="sr-only">ngantuqan</h1>}
+      <Suspense
+        fallback={
+          <div role="status" className="min-h-screen">
+            <span className="sr-only">{t.common.loading}</span>
+          </div>
+        }
+      >
+        <HomeSections />
+      </Suspense>
+    </>
+  );
+}
+
+async function HomeSections() {
+  const [locale, { sections }] = await Promise.all([getLocale(), readHome()]);
   const [projects, services, products, testimonials] = await Promise.all([
-    getFeaturedProjects(4, locale),
-    getActiveServices(locale),
-    getFeaturedProducts(3, locale),
-    getPublishedTestimonials(3, locale),
+    sections.works.visible ? getFeaturedProjects(4, locale) : [],
+    sections.servicesOverview.visible ? getActiveServices(locale) : [],
+    sections.products.visible ? getFeaturedProducts(3, locale) : [],
+    sections.testimonials.visible ? getPublishedTestimonials(3, locale) : [],
   ]);
 
   // Sample quotes are filtered out before they reach the section: a homepage
@@ -47,14 +75,13 @@ export default async function HomePage() {
 
   return (
     <>
-      <HeroSection />
-      <SelectedWorks projects={projects} />
-      <ServicesOverview services={services} />
-      <StudioIntro />
-      <ProductsPreview products={products} />
-      <WhyWorkWithUs />
-      <Testimonials testimonials={realTestimonials} />
-      <HomeCta />
+      {sections.works.visible && <SelectedWorks projects={projects} />}
+      {sections.servicesOverview.visible && <ServicesOverview services={services} />}
+      {sections.studio.visible && <StudioIntro />}
+      {sections.products.visible && <ProductsPreview products={products} />}
+      {sections.why.visible && <WhyWorkWithUs />}
+      {sections.testimonials.visible && <Testimonials testimonials={realTestimonials} />}
+      {sections.cta.visible && <HomeCta />}
     </>
   );
 }

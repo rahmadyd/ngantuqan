@@ -21,9 +21,11 @@ export default async function PublicLayout({
   children: React.ReactNode;
 }) {
   const locale = await getLocale();
-  const dictionary = await getDictionary();
-  const settings = await getSiteSettings(locale);
-  const availability = await getSiteAvailability();
+  const [dictionary, settings, availability] = await Promise.all([
+    getDictionary(),
+    getSiteSettings(locale),
+    getSiteAvailability(),
+  ]);
 
   // Global maintenance is a single switch: when it is on, no public page
   // renders. The maintenance screen lives outside this route group, so the

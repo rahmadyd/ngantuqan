@@ -204,10 +204,10 @@ export default async function AdminServiceEditorPage({ params }: { params: Param
                   <div className="min-w-0">
                     <p className="font-label font-medium">{pkg.name}</p>
                     <p className="mt-0.5 font-label text-xs text-muted-foreground">
-                      {formatCurrency(pkg.price)} § {pkg.delivery_days} day
-                      delivery § {pkg.revision_count} revision
+                      {formatCurrency(pkg.price)} · {pkg.delivery_days} day
+                      delivery · {pkg.revision_count} revision
                       {pkg.revision_count === 1 ? "" : "s"}
-                      {pkg.is_active ? "" : " § inactive"}
+                      {pkg.is_active ? "" : " · inactive"}
                     </p>
                   </div>
 

@@ -28,7 +28,7 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const settings = await getSiteSettings(locale);
-  const faviconUrl = settings.faviconUrl ?? "/favicon.ico";
+  const { faviconUrl } = settings;
 
   return {
     metadataBase: new URL(siteUrl),
@@ -58,11 +58,15 @@ export async function generateMetadata(): Promise<Metadata> {
       index: true,
       follow: true,
     },
-    icons: {
-      icon: faviconUrl,
-      shortcut: faviconUrl,
-      apple: faviconUrl,
-    },
+    icons: faviconUrl
+      ? { icon: faviconUrl, shortcut: faviconUrl, apple: faviconUrl }
+      : {
+          icon: [
+            { url: "/favicon.ico", sizes: "16x16 32x32 48x48 64x64" },
+            { url: "/icon.svg", type: "image/svg+xml", sizes: "any" },
+          ],
+          apple: { url: "/images/brand/apple-touch-icon.png", sizes: "180x180" },
+        },
   };
 }
 
@@ -80,6 +84,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={LOCALE_HTML_LANG[locale]}
+      data-scroll-behavior="smooth"
       className={`${spaceGrotesk.variable} ${dmSans.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background font-body text-text">

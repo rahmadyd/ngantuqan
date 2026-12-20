@@ -1,22 +1,7 @@
 import "server-only";
 
-/**
- * A short-lived cache for the public catalogue.
- *
- * Every public page is rendered on demand and every render reads the
- * database. Over a network that is three to six round trips per page — in a
- * hosted project in another region, that is most of the time a visitor waits
- * for the first pixel.
- *
- * The catalogue changes when the studio edits it, and not a second before, so
- * a short lifetime plus an explicit invalidation on every admin write is
- * enough. Nothing here caches anything private: the read layer only reads
- * published content.
- *
- * On a serverless runtime each instance keeps its own copy. That is fine —
- * the content is the same everywhere, and the write clears the cache.
- */
-
+// Each Worker owns its own entries. Other instances expire independently.
+const MAX_ENTRIES = 256;
 const DEFAULT_TTL_SECONDS = 60;
 
 interface Entry {
@@ -43,16 +28,22 @@ export async function cached<T>(
 
   if (hit && hit.expiresAt > now) return hit.value as T;
 
+  if (hit) entries.delete(key);
   const running = pending.get(key);
   if (running) return running as Promise<T>;
 
   const promise = load()
     .then((value) => {
+      if (pending.get(key) !== promise) return value;
+      if (entries.size >= MAX_ENTRIES) {
+        const oldest = entries.keys().next();
+        if (!oldest.done) entries.delete(oldest.value);
+      }
       entries.set(key, { value, expiresAt: Date.now() + ttlSeconds * 1000 });
       return value;
     })
     .finally(() => {
-      pending.delete(key);
+      if (pending.get(key) === promise) pending.delete(key);
     });
 
   pending.set(key, promise);
@@ -67,5 +58,6 @@ export async function cached<T>(
  * instead of waiting for the lifetime to run out.
  */
 export function clearContentCache() {
+  pending.clear();
   entries.clear();
 }

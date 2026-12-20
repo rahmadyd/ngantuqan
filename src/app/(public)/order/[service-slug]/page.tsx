@@ -106,30 +106,30 @@ export default async function OrderPage({
 
             <div className="lg:col-span-5 lg:pt-12">
               <dl className="space-y-5">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tint">
-                    <Clock aria-hidden="true" className="size-4 text-primary" />
-                  </span>
-                  <div>
-                    <dt className="eyebrow">{t.services.turnaround}</dt>
-                    <dd className="mt-1 font-display text-lg font-semibold">
-                      {fill(t.services.daysValue, {
-                        count: service.turnaround_days,
-                      })}
-                    </dd>
-                  </div>
+                <div className="relative pl-12">
+                  <dt className="eyebrow">
+                    <span className="absolute top-0.5 left-0 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tint">
+                      <Clock aria-hidden="true" className="size-4 text-primary" />
+                    </span>
+                    {t.services.turnaround}
+                  </dt>
+                  <dd className="mt-1 font-display text-lg font-semibold">
+                    {fill(t.services.daysValue, {
+                      count: service.turnaround_days,
+                    })}
+                  </dd>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tint">
-                    <ShieldCheck aria-hidden="true" className="size-4 text-primary" />
-                  </span>
-                  <div>
-                    <dt className="eyebrow">{t.order.noPaymentYet}</dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-muted">
-                      {t.order.form.noPayment}
-                    </dd>
-                  </div>
+                <div className="relative pl-12">
+                  <dt className="eyebrow">
+                    <span className="absolute top-0.5 left-0 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tint">
+                      <ShieldCheck aria-hidden="true" className="size-4 text-primary" />
+                    </span>
+                    {t.order.noPaymentYet}
+                  </dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-muted">
+                    {t.order.form.noPayment}
+                  </dd>
                 </div>
               </dl>
             </div>

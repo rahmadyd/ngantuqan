@@ -105,7 +105,7 @@ export class StripeProvider implements PaymentProvider {
   async instructions(): Promise<PaymentInstructions> {
     return {
       heading: "Pay by card",
-      body: "You are paying on Stripe's checkout page. The files unlock as soon as Stripe confirms the payment, usually within a second.",
+      body: "Select Pay now to open Stripe. If checkout did not open, try again here. Your files unlock after Stripe confirms payment.",
       account: null,
     };
   }

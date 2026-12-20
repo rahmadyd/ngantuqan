@@ -117,7 +117,7 @@ export default async function OrderConfirmationPage({
   // the database so the studio can change them without a deploy.
   const provider = getPaymentProviderForOrder(order.payment_provider);
 
-const payment = await paymentInstructions(
+  const payment = await paymentInstructions(
     {
       orderNumber: order.order_number,
       amount: Number(order.total_amount),
@@ -166,7 +166,7 @@ const payment = await paymentInstructions(
             )}
           </span>
 
-          <Eyebrow>{isPaid ? "Payment confirmed" : "Order received"}</Eyebrow>
+          <Eyebrow className="mt-4">{isPaid ? "Payment confirmed" : "Order received"}</Eyebrow>
           <h1 className="mt-4 font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-balance">
             {isPaid ? t.orderConfirmation.ready : t.orderConfirmation.waiting}
           </h1>
@@ -212,9 +212,9 @@ const payment = await paymentInstructions(
                   className="flex items-center justify-between gap-4 py-3 first:pt-0"
                 >
                   <span className="text-sm text-text">
-                    {item.quantity} § {item.product_title}
+                    {item.quantity} × {item.product_title}
                   </span>
-                  <span className="font-label text-sm tabular-nums text-muted">
+                  <span className="font-label text-sm whitespace-nowrap tabular-nums text-muted">
                     {formatCurrency(
                       Number(item.unit_price) * item.quantity,
                     )}
@@ -291,11 +291,10 @@ const payment = await paymentInstructions(
 
               {/* A hosted provider pays on its own page — so the customer can
                   go back to it if the tab was closed. */}
-              {provider.hostedCheckout ? (
+              {provider.hostedCheckout && order.payment_status === "PENDING" ? (
                 <PayNowButton
                   orderNumber={order.order_number}
-                  email={order.customer_email}
-                  provider={order.payment_provider}
+                  token={token ?? ""}
                 />
               ) : null}
             </section>

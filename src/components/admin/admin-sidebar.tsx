@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   FolderOpen,
+  Files,
   Inbox,
   MessageSquareQuote,
   Package,
@@ -32,6 +33,7 @@ export const ADMIN_NAV = [
   { href: "/admin/inquiries", label: "Inquiries", icon: Inbox },
   { href: "/admin/testimonials", label: "Testimonials", icon: MessageSquareQuote },
   { href: "/admin/categories", label: "Categories", icon: Tags },
+  { href: "/admin/pages", label: "Pages", icon: Files },
   { href: "/admin/content", label: "Website Content", icon: BarChart3 },
   { href: "/admin/media", label: "Media Library", icon: ImageIcon },
   { href: "/admin/availability", label: "Availability", icon: Power },
@@ -65,7 +67,7 @@ export function AdminSidebar({ counts }: { counts?: AdminCounts }) {
   const router = useRouter();
 
   return (
-    <nav aria-label="Admin" className="flex h-full flex-col">
+    <nav aria-label="Admin" className="flex h-[calc(100dvh-4rem)] flex-col overflow-y-auto">
       <ul className="flex flex-1 flex-col gap-0.5 p-3">
         {ADMIN_NAV.map((item) => {
           const active = isActiveNavItem(item.href, pathname);
@@ -88,7 +90,7 @@ export function AdminSidebar({ counts }: { counts?: AdminCounts }) {
                   "flex items-center gap-3 rounded-md px-3 py-2.5 font-label text-sm font-medium transition-colors duration-150",
                   active
                     ? "bg-primary text-on-primary"
-                    : "text-muted hover:bg-surface-sunken hover:text-text",
+                    : "text-muted hover:bg-surface-raised hover:text-text",
                 )}
               >
                 <item.icon aria-hidden="true" className="size-4 shrink-0" />

@@ -66,7 +66,7 @@ export default async function RefundPolicyPage() {
                 Email{" "}
                 <a
                   href="mailto:hello@ngantuqan.studio"
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="text-primary underline underline-offset-4 hover:decoration-2"
                 >
                   hello@ngantuqan.studio
                 </a>{" "}

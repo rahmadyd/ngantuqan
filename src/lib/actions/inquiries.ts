@@ -1,8 +1,7 @@
 "use server";
 
-import { cookies } from "next/headers";
-import { createServerClient } from "@supabase/ssr";
-import { inquirySchema, type InquiryInput } from "@/lib/validations/contact";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { inquirySchema, inquiryDetails, type InquiryInput } from "@/lib/validations/contact";
 import type { ActionState } from "@/lib/actions/inquiry-state";
 import { checkRateLimit, rateLimitMessage } from "@/lib/rate-limit";
 import { getDictionary } from "@/lib/i18n/server";
@@ -68,10 +67,7 @@ export async function submitInquiry(
   const input = parsed.data;
   const reference = generateReference();
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-
-  if (!supabaseUrl || !supabaseKey) {
+  if (!isSupabaseConfigured) {
     // No database configured — the form cannot persist anything, so say so
     // plainly rather than pretending the inquiry was received.
     return {
@@ -81,29 +77,13 @@ export async function submitInquiry(
     };
   }
 
-  const cookieStore = await cookies();
-  const supabase = createServerClient(supabaseUrl, supabaseKey, {
-    cookies: {
-      getAll: () => cookieStore.getAll(),
-      setAll: (cookiesToSet) => {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options),
-          );
-        } catch {
-          // A cookie write failure must not block the inquiry from being stored.
-        }
-      },
-    },
-  });
-
+  const supabase = await createClient();
   const { error } = await supabase.from("inquiries").insert({
     name: input.name,
     email: input.email,
     company: input.company || null,
-    inquiry_type: input.inquiryType,
+    ...inquiryDetails(input),
     subject: input.subject,
-    message: input.message,
     status: "NEW",
     is_read: false,
   });

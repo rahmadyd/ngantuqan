@@ -229,3 +229,129 @@ ON CONFLICT (setting_key) DO NOTHING;
 -- ---------------------------------------------------------------------------
 -- No orders, no inquiries, no activity logs. A fresh install reads Rp 0.
 -- ---------------------------------------------------------------------------
+
+-- Indonesian demo translations from src/lib/data/demo.ts.
+UPDATE public.categories SET translations = '{"id":{"name":"Desain Media Sosial","description":"Sistem kampanye dan feed yang dirancang untuk memancing perhatian merek."}}'::jsonb
+WHERE slug = 'social-media-design' AND translations = '{}'::jsonb;
+UPDATE public.categories SET translations = '{"id":{"name":"Branding","description":"Pengembangan identitas, mulai dari logo, sistem visual, hingga panduan penggunaan."}}'::jsonb
+WHERE slug = 'branding' AND translations = '{}'::jsonb;
+UPDATE public.categories SET translations = '{"id":{"name":"Desain Banner","description":"Grafik promosi untuk media web dan cetak."}}'::jsonb
+WHERE slug = 'banner-design' AND translations = '{}'::jsonb;
+UPDATE public.categories SET translations = '{"id":{"name":"Presentasi","description":"Pitch deck dan sistem materi presentasi."}}'::jsonb
+WHERE slug = 'presentation' AND translations = '{}'::jsonb;
+UPDATE public.categories SET translations = '{"id":{"name":"Desain UI/UX","description":"Antarmuka produk dan sistem desain."}}'::jsonb
+WHERE slug = 'ui-ux-design' AND translations = '{}'::jsonb;
+UPDATE public.categories SET translations = '{"id":{"name":"Template Media Sosial","description":"Template feed dan story yang siap diedit."}}'::jsonb
+WHERE slug = 'social-media-templates' AND translations = '{}'::jsonb;
+UPDATE public.categories SET translations = '{"id":{"name":"Template Presentasi","description":"Sistem slide untuk pitch deck dan laporan."}}'::jsonb
+WHERE slug = 'presentation-templates' AND translations = '{}'::jsonb;
+UPDATE public.categories SET translations = '{"id":{"name":"Template Poster","description":"Tata letak poster siap cetak."}}'::jsonb
+WHERE slug = 'poster-templates' AND translations = '{}'::jsonb;
+UPDATE public.categories SET translations = '{"id":{"name":"Template Canva","description":"Template yang dapat diedit dengan ukuran sesuai Canva."}}'::jsonb
+WHERE slug = 'canva-templates' AND translations = '{}'::jsonb;
+UPDATE public.categories SET translations = '{"id":{"name":"Aset Desain","description":"Aset siap pakai untuk materi promosi dan konten digital."}}'::jsonb
+WHERE slug = 'design-assets' AND translations = '{}'::jsonb;
+UPDATE public.categories SET translations = '{"id":{"name":"Branding & Identitas Visual","description":"Logo, palet warna, tipografi, dan panduan penggunaan identitas."}}'::jsonb
+WHERE slug = 'branding-visual-identity' AND translations = '{}'::jsonb;
+UPDATE public.projects SET translations = '{"id":{"title":"DEMO: Rebrand Aurora Coffee","description":"Refresh identitas menyeluruh untuk roaster kopi spesialis. Kami membangun kembali logo dengan busur matahari terbit, memadukannya dengan palet terakota hangat, dan menyusun panduan 40 halaman yang mencakup kemasan, gelas, serta signage toko.","client_name":"Aurora Coffee (contoh)","seo_title":"Rebrand Aurora Coffee: Studi Kasus Identitas Brand","seo_description":"Cara kami membangun ulang identitas merek kopi pilihan, dari logo hingga panduan kemasan dan signage."}}'::jsonb
+WHERE slug = 'demo-aurora-coffee-rebrand' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Logo utama Aurora Coffee di atas latar krem"}}'::jsonb
+WHERE image_url = '/images/demo/aurora-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Tata letak kemasan Aurora Coffee dengan label terakota"}}'::jsonb
+WHERE image_url = '/images/demo/aurora-02.svg' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Contoh palet warna dan tipografi Aurora Coffee"}}'::jsonb
+WHERE image_url = '/images/demo/aurora-03.svg' AND translations = '{}'::jsonb;
+UPDATE public.projects SET translations = '{"id":{"title":"DEMO: Kampanye Sosial Kiln Ceramics","description":"Sistem konten selama dua belas minggu untuk studio keramik. Kami merancang grid modular, 30 bingkai unggahan yang dapat diedit, dan templat shooting agar tim internal dapat terus menerbitkan konten tanpa bergantung pada desainer.","client_name":"Kiln Ceramics (contoh)","seo_title":"Kampanye Sosial Kiln Ceramics: Sistem Konten","seo_description":"Sistem media sosial modular yang membantu studio keramik menerbitkan konten secara konsisten tanpa dukungan desain eksternal."}}'::jsonb
+WHERE slug = 'demo-kiln-ceramics-social-campaign' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Tata letak grid unggahan media sosial Kiln Ceramics"}}'::jsonb
+WHERE image_url = '/images/demo/kiln-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Template story Kiln Ceramics dengan warna mint dan koral"}}'::jsonb
+WHERE image_url = '/images/demo/kiln-02.svg' AND translations = '{}'::jsonb;
+UPDATE public.projects SET translations = '{"id":{"title":"DEMO: Pitch Deck Northwind","description":"Pitch deck investor 28 slide untuk startup logistik. Kami membangun sistem grafik, hierarki tipografi yang tetap terbaca pada kontras proyektor, dan tata letak yang dapat dikembangkan tim pendiri tanpa merusak ritme visual.","client_name":"Northwind (contoh)","seo_title":"Pitch Deck Northwind: Desain Presentasi","seo_description":"Pitch deck investor 28 slide dengan sistem grafik dan hierarki yang tetap optimal pada proyektor."}}'::jsonb
+WHERE slug = 'demo-northwind-pitch-deck' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Slide sampul deck Northwind"}}'::jsonb
+WHERE image_url = '/images/demo/northwind-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Slide grafik pendapatan Northwind"}}'::jsonb
+WHERE image_url = '/images/demo/northwind-02.svg' AND translations = '{}'::jsonb;
+UPDATE public.projects SET translations = '{"id":{"title":"DEMO: Rangkaian Banner Verde Market","description":"Rangkaian banner kampanye musiman untuk toko bahan makanan daring: delapan banner responsif, satu grid, dan sistem warna yang memungkinkan tim pemasaran mengganti aksen musiman tanpa membuat ulang desain.","client_name":"Verde Market (contoh)","seo_title":"Rangkaian Banner Verde Market: Desain Promosi","seo_description":"Delapan banner promosi responsif yang dibangun dengan satu grid dan sistem aksen yang mudah diganti."}}'::jsonb
+WHERE slug = 'demo-verde-market-banner-set' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Banner Verde Market dengan warna mint"}}'::jsonb
+WHERE image_url = '/images/demo/verde-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.projects SET translations = '{"id":{"title":"DEMO: UI Aplikasi Perbankan Lumen","description":"Sistem desain dan 24 layar untuk aplikasi perbankan seluler. Kami berfokus pada daftar transaksi yang mudah dibaca, alur transfer dalam dua ketukan, dan bahasa warna untuk status transaksi yang tetap terbaca dalam simulasi buta warna.","client_name":"Lumen (contoh)","seo_title":"Aplikasi Perbankan Lumen: Desain UI/UX","seo_description":"Sistem desain perbankan seluler dan 24 layar yang dibangun untuk keterbacaan serta alur transfer yang cepat."}}'::jsonb
+WHERE slug = 'demo-lumen-banking-app-ui' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Layar daftar transaksi aplikasi perbankan Lumen"}}'::jsonb
+WHERE image_url = '/images/demo/lumen-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Layar alur transfer Lumen"}}'::jsonb
+WHERE image_url = '/images/demo/lumen-02.svg' AND translations = '{}'::jsonb;
+UPDATE public.projects SET translations = '{"id":{"title":"DEMO: Kit Peluncuran Skincare Halcyon","description":"Aset peluncuran untuk lini skincare: satu key visual, enam bingkai media sosial, dan lembar produk satu halaman. Brief-nya meminta kesan klinis tanpa terasa dingin, sehingga kami mengandalkan ruang kosong yang lapang dan satu aksen warna coral.","client_name":"Halcyon (contoh)","seo_title":"Kit Peluncuran Skincare Halcyon: Kampanye Brand","seo_description":"Aset peluncuran untuk lini skincare, mencakup key visual, bingkai media sosial, dan lembar produk."}}'::jsonb
+WHERE slug = 'demo-halcyon-skincare-launch-kit' AND translations = '{}'::jsonb;
+UPDATE public.project_images SET translations = '{"id":{"alt_text":"Key visual skincare Halcyon"}}'::jsonb
+WHERE image_url = '/images/demo/halcyon-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.products SET translations = '{"id":{"title":"DEMO: Kit Template Story Aurora","description":"Tiga puluh bingkai story yang dapat diedit dan dibangun dengan satu grid editorial. Ubah warna aksen satu kali dan seluruh bingkai akan mengikuti. Termasuk sampul sorotan, kartu kutipan, bingkai produk, dan tata letak jajak pendapat.","file_format":"FIG, Canva, PNG","compatibility":"Figma, Canva, Adobe Photoshop","license_terms":"Untuk penggunaan pribadi dan usaha kecil oleh satu merek. Distribusi ulang file sumber tidak diperbolehkan."}}'::jsonb
+WHERE slug = 'demo-aurora-story-template-kit' AND translations = '{}'::jsonb;
+UPDATE public.product_images SET translations = '{"id":{"alt_text":"Sampul kit template story Aurora"}}'::jsonb
+WHERE image_url = '/images/demo/product-story-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.product_images SET translations = '{"id":{"alt_text":"Kartu kutipan kit template story Aurora"}}'::jsonb
+WHERE image_url = '/images/demo/product-story-02.svg' AND translations = '{}'::jsonb;
+UPDATE public.products SET translations = '{"id":{"title":"DEMO: Template Pitch Deck","description":"Template pitch deck investor 40 slide dengan sistem grafik, gaya tabel keuangan, serta tata letak untuk tim, peta jalan, traeksi, dan kebutuhan pendanaan. Sepenuhnya dapat diedit.","file_format":"FIG, PPTX, KEY","compatibility":"Figma, PowerPoint, Keynote, Google Slides","license_terms":"Untuk penggunaan pribadi dan komersial oleh satu merek. Menjual ulang template tanpa perubahan tidak diperbolehkan."}}'::jsonb
+WHERE slug = 'demo-pitch-deck-template' AND translations = '{}'::jsonb;
+UPDATE public.product_images SET translations = '{"id":{"alt_text":"Slide sampul template pitch deck"}}'::jsonb
+WHERE image_url = '/images/demo/product-deck-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.products SET translations = '{"id":{"title":"DEMO: Set Poster: Bold Type","description":"Dua belas tata letak poster A3 dan A2 yang dibangun dengan tipografi ekspresif. Grid dua kolom, angka berukuran besar, dan sistem warna dengan nilai CMYK yang aman untuk cetak.","file_format":"AI, PSD, PDF","compatibility":"Adobe Illustrator, Adobe Photoshop, InDesign","license_terms":"Untuk penggunaan cetak komersial dan digital oleh satu merek. Distribusi ulang file sumber tidak diperbolehkan."}}'::jsonb
+WHERE slug = 'demo-poster-set-bold-type' AND translations = '{}'::jsonb;
+UPDATE public.product_images SET translations = '{"id":{"alt_text":"Tata letak poster Bold Type"}}'::jsonb
+WHERE image_url = '/images/demo/product-poster-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.products SET translations = '{"id":{"title":"DEMO: Paket Starter Canva","description":"Empat puluh dua tata letak berukuran Canva untuk unggahan sosial, story, dan pin. Atur palet brand sekali dan seluruh template langsung mengikuti.","file_format":"Canva, PNG, PDF","compatibility":"Canva ( paket gratis dan pro)","license_terms":"Untuk penggunaan pribadi dan usaha kecil oleh satu merek. Penjualan ulang template tidak diperbolehkan."}}'::jsonb
+WHERE slug = 'demo-canva-starter-bundle' AND translations = '{}'::jsonb;
+UPDATE public.product_images SET translations = '{"id":{"alt_text":"Pratinjau tata letak paket Canva"}}'::jsonb
+WHERE image_url = '/images/demo/product-canva-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.products SET translations = '{"id":{"title":"DEMO: Paket Ikon Geometri Lembut","description":"Seratus dua puluh ikon yang digambar pada grid 2px dengan ujung membulat. Tersedia dalam format SVG, komponen Figma, dan set PNG untuk pitch deck.","file_format":"SVG, FIG, PNG","compatibility":"Figma, Adobe Illustrator, Sketch, editor vektor apa pun","license_terms":"Penggunaan proyek tanpa batas untuk satu merek. Penjualan ulang ikon sebagai paket terpisah tidak diperbolehkan."}}'::jsonb
+WHERE slug = 'demo-soft-geometry-icon-pack' AND translations = '{}'::jsonb;
+UPDATE public.product_images SET translations = '{"id":{"alt_text":"Pratinjau lembar ikon Soft Geometry"}}'::jsonb
+WHERE image_url = '/images/demo/product-icons-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.products SET translations = '{"id":{"title":"DEMO: Mini Brand Kit","description":"Brand kit ringkas untuk usaha baru: grid logo, contoh warna, kombinasi tipografi, dan sepuluh template media sosial. Awal yang cocok sebelum identitas visual lengkap.","file_format":"FIG, Canva, PDF","compatibility":"Figma, Canva, Adobe Photoshop","license_terms":"Untuk penggunaan pribadi dan komersial oleh satu merek. Distribusi ulang file sumber tidak diperbolehkan."}}'::jsonb
+WHERE slug = 'demo-mini-brand-kit' AND translations = '{}'::jsonb;
+UPDATE public.product_images SET translations = '{"id":{"alt_text":"Pratinjau Mini Brand Kit"}}'::jsonb
+WHERE image_url = '/images/demo/product-brandkit-01.svg' AND translations = '{}'::jsonb;
+UPDATE public.services SET translations = '{"id":{"title":"Desain Media Sosial","description":"Sistem feed yang benar-benar dapat dikelola dengan mudah. Kami merancang grid modular dan kumpulan bingkai yang dapat diedit agar publikasi tetap konsisten tanpa memerlukan desainer untuk setiap unggahan.","deliverables":["Desain grid feed","Template unggahan yang dapat diedit","Set sampul story dan reel","Panduan warna dan tipografi","Panduan gaya caption"],"revision_policy":"Termasuk 2 ronde revisi"}}'::jsonb
+WHERE slug = 'social-media-design' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Starter","description":"Konten selama satu bulan, dirancang sebagai sistem yang dapat digunakan berulang.","features":["12 desain unggahan","4 template story","1 ronde revisi per unggahan","File sumber yang dapat diedit"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'social-media-design') AND name = 'Starter' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Growth","description":"Konten selama satu kuartal dengan pustaka template yang lebih lengkap dan set peluncuran.","features":["36 desain unggahan","12 template story","Set pengumuman peluncuran","2 ronde revisi per batch","File sumber yang dapat diedit"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'social-media-design') AND name = 'Growth' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Retainer","description":"Dukungan desain berkelanjutan dengan pengerjaan prioritas dan perencanaan bulanan.","features":["Semua yang ada di Growth","Rapat perencanaan konten bulanan","Pengerjaan prioritas 3 hari","File kerja tanpa batas"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'social-media-design') AND name = 'Retainer' AND translations = '{}'::jsonb;
+UPDATE public.services SET translations = '{"id":{"title":"Desain Banner & Promosi","description":"Karya kampanye yang dapat disesuaikan untuk setiap penempatan yang Anda perlukan: hero web, banner display, header email, dan media sosial berbayar, semuanya berasal dari satu grid.","deliverables":["Set banner responsif","File desain sumber","Varian naskah dan tata letak","Panduan ekspor untuk setiap penempatan","Template yang dapat diedit"],"revision_policy":"Termasuk 2 ronde revisi"}}'::jsonb
+WHERE slug = 'banner-promotional-design' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Kampanye Tunggal","description":"Satu kampanye untuk enam penempatan.","features":["6 ukuran banner","2 varian tata letak","2 ronde revisi","Ekspor PNG + JPG"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'banner-promotional-design') AND name = 'Single Campaign' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Multi-Kampanye","description":"Tiga kampanye dengan sistem musiman yang sama.","features":["18 ukuran banner","3 set aksen musiman","3 ronde revisi","Pustaka template yang dapat diedit"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'banner-promotional-design') AND name = 'Multi-Campaign' AND translations = '{}'::jsonb;
+UPDATE public.services SET translations = '{"id":{"title":"Branding & Identitas Visual","description":"Logo hanyalah awal, bukan identitas. Kami membangun sistem lengkap: logo, palet warna, tipografi, dan aturan tertulis yang menjaga konsistensi identitas setelah kami selesai bekerja.","deliverables":["Set logo dengan aturan ruang kosong","Palet warna dengan nilai aksesibilitas","Kombinasi tipografi","Dokumen panduan brand","Set kartu nama dan stationary","Kit avatar media sosial"],"revision_policy":"3 ronde revisi untuk logo"}}'::jsonb
+WHERE slug = 'branding-visual-identity' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Dasar","description":"Elemen inti identitas, dikirimkan sebagai sistem praktis.","features":["Logo utama dan sekunder","Sistem warna dan tipografi","Lembar panduan 1 halaman","3 ronde revisi"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'branding-visual-identity') AND name = 'Core' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Identitas Lengkap","description":"Paket lengkap dengan penerapan dan dokumen panduan lengkap.","features":["Semua yang ada di Dasar","Dokumen panduan 40 halaman","Set stationary dan kartu nama","Kit avatar dan sampul media sosial","Mockup penerapan kemasan"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'branding-visual-identity') AND name = 'Full Identity' AND translations = '{}'::jsonb;
+UPDATE public.services SET translations = '{"id":{"title":"Desain Presentasi","description":"Presentasi yang tetap terbaca dari barisan belakang. Kami membangun sistem slide terlebih dahulu, lalu mengisinya, sehingga Anda dapat menambahkan bagian satu minggu sebelum rapat tanpa merusak keseluruhan.","deliverables":["Slide master dan sistem tata letak","Gaya grafik dan visualisasi data","Konten slide yang dirancang","Arah ikon dan gambar","File sumber yang dapat diedit"],"revision_policy":"2 ronde revisi untuk seluruh deck"}}'::jsonb
+WHERE slug = 'presentation-design' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Deck 15 Slide","description":"Deck yang fokus untuk satu narasi.","features":["15 slide yang dirancang","2 gaya grafik","2 ronde revisi","File sumber yang dapat diedit"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'presentation-design') AND name = '15-slide Deck' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Deck 30 Slide","description":"Pitch atau laporan lengkap dengan sistem tata letak yang dapat digunakan kembali.","features":["30 slide yang dirancang","Sistem tata letak lengkap","3 gaya grafik","3 ronde revisi","File sumber yang dapat diedit"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'presentation-design') AND name = '30-slide Deck' AND translations = '{}'::jsonb;
+UPDATE public.services SET translations = '{"id":{"title":"Desain UI/UX","description":"Antarmuka produk yang dirancang berdasarkan tugas yang ingin diselesaikan pengguna. Kami mulai dari alur, kemudian menyusun layar, dan menyerahkan sistem yang dapat langsung dikembangkan oleh tim pengembang.","deliverables":["Alur pengguna dan wireframe","Desain layar resolusi tinggi","Pustaka komponen","Spesifikasi responsif","Catatan serah terima untuk pengembang"],"revision_policy":"2 ronde revisi untuk setiap tahap"}}'::jsonb
+WHERE slug = 'ui-ux-design' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Set Layar","description":"Kumpulan layar terfokus untuk satu alur.","features":["Hingga 8 layar","Wireframe untuk alur","Pustaka komponen","2 ronde revisi per tahap"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'ui-ux-design') AND name = 'Screen Set' AND translations = '{}'::jsonb;
+UPDATE public.service_packages SET translations = '{"id":{"name":"Desain Produk","description":"Desain produk menyeluruh dengan dukungan riset.","features":["Hingga 24 layar","Alur pengguna dan wireframe","Pustaka komponen lengkap","Spesifikasi responsif","Sesi serah terima kepada pengembang"]}}'::jsonb
+WHERE service_id = (SELECT id FROM public.services WHERE slug = 'ui-ux-design') AND name = 'Product Design' AND translations = '{}'::jsonb;
+UPDATE public.testimonials SET translations = '{"id":{"customer_name":"DEMO Klien Contoh","customer_role":"DEMO: Pemilik Brand","content":"Brief-nya jelas, pertanyaannya bahkan lebih tajam daripada pertanyaan kami, dan pengerjaannya selesai dua hari lebih awal. Dokumen panduan adalah bagian yang benar-benar kami gunakan setiap minggu."}}'::jsonb
+WHERE customer_name = 'DEMO Sample Client' AND project_id = (SELECT id FROM public.projects WHERE slug = 'demo-aurora-coffee-rebrand') AND translations = '{}'::jsonb;
+UPDATE public.testimonials SET translations = '{"id":{"customer_name":"DEMO Klien Contoh","customer_role":"DEMO: Head Pemasaran","content":"Kami berpindah dari halaman kosong setiap Senin menjadi sistem yang dapat dikelola sendiri oleh tim. Template adalah inti pekerjaannya, sedangkan bagian lain hanya pengaturan awal."}}'::jsonb
+WHERE customer_name = 'DEMO Sample Client' AND project_id = (SELECT id FROM public.projects WHERE slug = 'demo-kiln-ceramics-social-campaign') AND translations = '{}'::jsonb;
+UPDATE public.testimonials SET translations = '{"id":{"customer_name":"DEMO Klien Contoh","customer_role":"DEMO: Pendiri","content":"Dulu deck kami harus dibuat dari nol untuk setiap rapat. Sekarang kami cukup menambahkan slide ke master dan tampilannya tetap seperti satu dokumen yang utuh."}}'::jsonb
+WHERE customer_name = 'DEMO Sample Client' AND project_id = (SELECT id FROM public.projects WHERE slug = 'demo-northwind-pitch-deck') AND translations = '{}'::jsonb;
+UPDATE public.testimonials SET translations = '{"id":{"customer_name":"DEMO Klien Contoh","customer_role":"DEMO: Head Produk","content":"Alur transfer turun dari lima layar menjadi dua layar, dan jumlah tiket dukungan tentang alur tersebut juga berkurang. Itu seluruh penilaian kami."}}'::jsonb
+WHERE customer_name = 'DEMO Sample Client' AND project_id = (SELECT id FROM public.projects WHERE slug = 'demo-lumen-banking-app-ui') AND translations = '{}'::jsonb;
+UPDATE public.site_settings SET setting_value = jsonb_set(setting_value, '{translations}', '{"id":{"tagline":"Studio Desain Kreatif & Marketplace Digital","footerNote":"Studio desain independen yang membangun identitas brand, sistem konten, dan alat desain."}}'::jsonb)
+WHERE setting_key = 'studio' AND NOT (setting_value ? 'translations');

@@ -21,58 +21,26 @@ Dial reasons, one line each:
 
 ## Identity
 
-A Swiss poster, not a brochure: white paper, black hairlines, one orange, tight
-flush-left type, and photographs that behave like editorial plates rather than
-decorative cards. The studio's own work is the only ornament allowed.
-
-What the identity is not: warm craft paper, rounded friendly display type,
-hand-drawn texture, illustration as decoration, or a dark interface.
+Keep the dark theme in `src/app/globals.css`. Its tokens define the palette.
+Use warm orange for actions and focus, off-white for headings and body copy,
+and dark surfaces to frame the illustrator's work.
 
 ## Palette
 
-Seven values. Two of them are neutral steps that exist only to separate blocks.
-
-| Token | Value | Job |
+| Token | Value | Use |
 |---|---|---|
-| `--background` | `#FFFFFF` | The page. White, always. |
-| `--surface` | `#FFFFFF` | Cards and panels on white. |
-| `--surface-sunken` | `#F2F0EB` | Warm plate: image blocks, alternating bands. |
-| `--border` | `#E3E0DA` | Internal hairline, never for text. |
-| `--border-strong` | `#111111` | Structural hairline: card edges, section rules. |
-| `--text` | `#111111` | All text and the default action fill. |
-| `--muted` | `#4D4D4D` | Secondary prose. |
-| `--muted-foreground` | `#6B6B6B` | Captions, metadata, small print. |
-| `--accent` | `#E85002` | The one orange. Fills and large type only. |
-| `--accent-ink` | `#C43E00` | The orange when it carries small text. |
-| `--on-primary` | `#FFFFFF` | Label on a black fill. |
+| --bg | #0A0A0A | Page background |
+| --surface | #161616 | Cards and panels |
+| --surface-raised | #1C1C1C | Raised panels |
+| --border | #2A2A2A | Dividers |
+| --border-strong | #5F5F5F | Structural edges |
+| --text | #E8E8E8 | Main text |
+| --text-muted | #9CA3AF | Secondary text |
+| --accent | #E85D04 | Actions, links and focus |
+| --on-accent | #000000 | Text on orange |
 
-Two colours do the work: black and orange. White, plate, and the two greys are
-structure, not colour.
-
-### Contrast, measured
-
-Computed against the hex values, not estimated. `scripts/check-contrast.mjs`
-reproduces every row.
-
-| Pair | Ratio | Use |
-|---|---|---|
-| ink `#111111` on white | 18.88:1 | body, headings, any size |
-| white on ink `#111111` | 18.88:1 | primary button label |
-| ink on plate `#F2F0EB` | 16.58:1 | body on a plate |
-| muted `#4D4D4D` on white | 8.45:1 | secondary prose |
-| muted `#4D4D4D` on plate | 7.42:1 | secondary prose on a plate |
-| muted-foreground `#6B6B6B` on white | 5.33:1 | captions at 12px and up |
-| muted-foreground `#6B6B6B` on plate | 4.68:1 | captions on a plate |
-| ink on orange `#E85002` | 5.02:1 | accent button label |
-| accent-ink `#C43E00` on white | 5.20:1 | links and small orange text |
-| accent-ink `#C43E00` on plate | 4.57:1 | links on a plate |
-| accent `#E85002` on ink | 5.02:1 | orange on a dark band |
-| accent `#E85002` on white | 3.76:1 | **large text only, 24px and up** |
-| accent `#E85002` on plate | 3.30:1 | **large text only, 24px and up** |
-| white on accent `#E85002` | 3.76:1 | **forbidden at any text size** |
-
-The rule that follows: orange never carries white text, and never carries small
-text on a light surface. Orange is a fill, a rule, a number, or a headline.
+Run `node scripts/check-contrast.mjs` after changing tokens. Keep labels on
+orange black and reserve --text-subtle for decoration.
 
 ## Typography
 
@@ -109,8 +77,16 @@ Replaces the old eyebrow. One line, three parts:
 The number is Space Grotesk 12px with tabular figures, the slash is muted, the
 label is DM Sans 12px medium in sentence case with `0.02em` tracking. An orange
 rule 24px long and 2px thick sits beside it. No uppercase. No wide tracking.
-The number is the identity motif: it repeats in every section and on every work
-card, and it is the one decorative element the system allows.
+The number repeats on section labels and work cards. Finish the orange rule
+with a short perpendicular stroke.
+
+### Hero detail
+
+A static set of fine orange loops occupies the open space beside the hero.
+Below 1024px, use five loops in a 48px mark beside the opening label. Keep
+it out of the document flow and hidden from assistive technology.
+Use a cropped version in the upper right of the Work, Services, Shop, About,
+Contact and Checkout headers. Repeat the short orange tick on label rules.
 
 ## Grid and composition
 
@@ -127,25 +103,10 @@ in the closing call to action.
 
 ## Components
 
-**Cards.** 1px `--border-strong`, 4px radius, no shadow, image flush to the top
-and side edges, 20px content padding. Hover moves the border to `--accent` and
-extends the label rule from 24px to 40px. That is the only hover on a card.
-
-**Buttons.** Height 44px, 4px radius, no shadow, DM Sans 14px medium. Three
-variants only:
-
-- **Primary:** black fill, white label, `--accent` on hover.
-- **Accent:** orange fill, black label. One per page, at the page's main action.
-- **Outline:** 1px ink border, ink label, ink fill on hover.
-
-**Inputs.** 44px, 1px `--border-strong`, 4px radius, white fill, orange focus
-ring. One search field component for the whole site.
-
-**Radius.** 4px for every rectangle. 9999px only for things that are genuinely
-circular: the wordmark dot, avatars, the cart count, and status dots. A badge is
-a rectangle.
-
-**Shadow.** None. Separation comes from a hairline and from the plate tone.
+Follow the shared button, link, card and input components. Keep the 4px
+corner radius, visible keyboard focus and existing spacing. Outline buttons
+use light text and borders on dark surfaces. Use the existing CSS shadows
+only where they help distinguish overlapping surfaces.
 
 ## Imagery
 
@@ -164,20 +125,6 @@ imitates a photograph.
 The section rule extends. No transform, no scale, no opacity fade on scroll.
 Everything stops under `prefers-reduced-motion`.
 
-## Decisions, one line each
+### Logo and favicon
 
-- **White, not cream.** Warm paper plus a rounded display face reads as craft
-  packaging; white plus a grotesque reads as a printed page.
-- **One orange.** Two colours make an accent a signal. Five made it wallpaper.
-- **Black as the default action, orange as the single accent.** The brand colour
-  exists to mark one moment per screen, so it cannot also be the house button.
-- **Hairline instead of shadow.** Shadow implies elevation, and nothing on a
-  printed page floats.
-- **4px radius everywhere.** Four different corners per card read as misalignment
-  at this scale, not as craft.
-- **A numbered rail in every section.** It gives the uniform grid a rhythm
-  without adding decoration.
-- **Space Grotesk confined to display sizes.** The character is the point at
-  40px and a liability at 14px.
-- **No dark mode.** The identity is a white sheet of paper. A dark variant would
-  be a different identity, not the same one at night.
+The orange lowercase n ends in a split pen nib. Pair it with the Space Grotesk wordmark and its orange dot. Use the dark-background logo on the site and the light-background version on paper. Keep the nib alone for browser tabs. Artwork lives in public/images/brand, with the tab icons in public.

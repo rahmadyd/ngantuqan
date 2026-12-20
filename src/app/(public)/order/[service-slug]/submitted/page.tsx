@@ -89,7 +89,7 @@ export default async function OrderSubmittedPage({
             <CheckCircle2 aria-hidden="true" className="size-6 text-success" />
           </span>
 
-          <Eyebrow>{t.order.briefReceived}</Eyebrow>
+          <Eyebrow className="mt-4">{t.order.briefReceived}</Eyebrow>
           <h1 className="mt-4 font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-balance">
             {t.order.thanks}
           </h1>

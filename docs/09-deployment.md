@@ -131,8 +131,8 @@ places:
 `NEXT_PUBLIC_SITE_URL` is the canonical address: it drives the metadata, the
 canonical links, the sitemap, and `robots.txt`.
 
-For the build, put the same public values in `.env.production.local` (it is
-gitignored, and it wins over `.env.local`):
+The production build uses the public settings in `wrangler.jsonc`. Any values
+in `.env.production.local` must match. The build stops on a mismatch.
 
 ```env
 NEXT_PUBLIC_SITE_URL=https://ngantuqan.com
@@ -190,33 +190,33 @@ final: change it in `wrangler.jsonc` **and** `.env.production.local`, then
 
 ---
 
-## 09.4 Previewing before you deploy
+## 09.4 Local Cloudflare preview
 
-The production build runs on the Workers runtime locally, not on Node:
+Next.js embeds public values during compilation. Run the matching npm command
+each time you switch targets. Both commands replace the same build output.
 
-```bash
-npm run preview
-```
+| Command | Public build values | Runtime server values |
+|---|---|---|
+| `npm run preview` | `.dev.vars` | Local Wrangler bindings in `.dev.vars` |
+| `npm run build` | `wrangler.jsonc` and matching `.env.production.local` values | Hosted Worker secrets at runtime |
 
-It serves <http://localhost:8787> through `wrangler dev`, using the variables
-in `.dev.vars` (gitignored — it points at the local Supabase stack).
+Use the npm scripts so the generated OpenNext environment module contains
+only the four public variables. Keep production keys out of the preview file.
+For a new checkout, copy `.dev.vars.example` to `.dev.vars` once. Fill in the
+local publishable and secret keys from `supabase status -o env`, an independent
+order secret and a local test webhook secret. Leave email and Stripe API keys
+empty. Start Supabase on port 54321 with the current migrations and seed data.
 
-The verification scripts run against it unchanged:
+Use a local admin account. The general admin creation script can target the
+hosted project through `.env.local`. To create an admin for these tests, set
+`ADMIN_EMAIL` and `ADMIN_PASSWORD` in a clean shell with no Supabase variables
+and run `node --env-file=.dev.vars scripts/create-admin.mjs`.
 
-```bash
-$env:BASE_URL="http://127.0.0.1:8787"
-npm run check:rls      # 14/14
-npm run check:admin    # 18/18
-npm run check:crud     # 34/34
-npm run check:order    # 26/26
-npm run check:checkout # 25/25
-npm run check:ratelimit # 24/24
-npm run check:payments # 19/19
-```
-
-One difference to know: on the Workers runtime the client address comes from
-`cf-connecting-ip`, which the browser cannot set. Locally, on `next dev`, it
-comes from `x-forwarded-for`. The limiter hashes whichever it is given.
+Run `npm run preview` and open <http://127.0.0.1:8787>. In a second terminal,
+set `ADMIN_EMAIL` and `ADMIN_PASSWORD` to your local test admin credentials.
+Run `npm run check:preview` to exercise checkout, manual payment, simulated
+Stripe callbacks and service orders. These checks create and remove local
+rows and files. The runner checks the compiled sitemap origin before writing.
 
 ---
 

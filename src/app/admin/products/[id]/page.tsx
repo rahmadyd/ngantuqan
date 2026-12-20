@@ -221,7 +221,7 @@ export default async function AdminProductEditorPage({ params }: { params: Param
           cancelHref="/admin/products"
         />
 
-        {/* The gallery belongs to a saved product  a new one has no id yet. */}
+        {/* The gallery belongs to a saved product. A new one has no id yet. */}
         {!isNew && product ? (
           <div className="mt-6">
             <GalleryEditor
@@ -271,7 +271,7 @@ export default async function AdminProductEditorPage({ params }: { params: Param
                     <p className="mt-0.5 font-label text-xs text-muted-foreground">
                       {file.mime_type ?? "unknown type"}
                       {file.file_size
-                        ? ` § ${Math.round(file.file_size / 1024)} KB`
+                        ? ` · ${Math.round(file.file_size / 1024)} KB`
                         : ""}
                     </p>
                   </div>

@@ -1,5 +1,15 @@
 import { cn } from "@/lib/utils";
 
+export function ContourMark({ cropped = false }: { cropped?: boolean }) {
+  return (
+    <div className={cropped ? "intro-contours" : "hero-contours"} aria-hidden="true">
+      {Array.from({ length: 9 }, (_, i) => (
+        <span key={i} style={{ transform: `rotate(${i * 11 - 44}deg)` }} />
+      ))}
+    </div>
+  );
+}
+
 export function Container({
   className,
   children,

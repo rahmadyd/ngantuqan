@@ -47,7 +47,7 @@ export default async function AdminServiceOrdersPage() {
                 <Link
                   href={`/admin/service-orders/${row.id}`}
                   prefetch={false}
-                  className="font-label font-medium text-primary underline-offset-4 hover:underline"
+                  className="font-label font-medium whitespace-nowrap tabular-nums text-primary underline-offset-4 hover:underline"
                 >
                   {row.order_number}
                 </Link>

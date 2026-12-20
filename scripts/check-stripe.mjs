@@ -12,27 +12,13 @@
  * Run with:  node scripts/check-stripe.mjs
  */
 import { createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-function loadEnv() {
-  const raw = readFileSync(join(root, ".env.local"), "utf8");
-  const env = {};
-  for (const rawLine of raw.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (match) env[match[1]] = match[2].trim();
-  }
-  return env;
-}
+import { loadEnv } from "./lib/helpers.mjs";
 
 const env = loadEnv();
 
-const BASE = process.env.BASE_URL ?? "http://127.0.0.1:8787";
+const BASE = env.BASE_URL;
 const WEBHOOK_SECRET = env.STRIPE_WEBHOOK_SECRET ?? "";
 const STAMP = Date.now().toString(36).toUpperCase();
 

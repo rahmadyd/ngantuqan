@@ -197,7 +197,7 @@ export function OrderBriefForm({
           />
           <p className="mt-2 text-sm text-muted">
             {t.order.differentService}{" "}
-            <Link href="/services" className="text-primary underline-offset-4 hover:underline">
+            <Link href="/services" className="text-primary underline underline-offset-4 hover:decoration-2">
               {t.services.allServices}
             </Link>
             .

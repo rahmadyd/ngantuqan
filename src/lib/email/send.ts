@@ -179,6 +179,9 @@ export async function sendInquiryNotification(
 
   const typeLabels: Record<string, string> = {
     GENERAL: "General inquiry",
+    ILLUSTRATION: "Illustration project",
+    LOGO: "Logo design",
+    CUSTOM: "Custom project",
     DESIGN_SERVICE: "Design service",
     COLLABORATION: "Collaboration",
     PARTNERSHIP: "Partnership",

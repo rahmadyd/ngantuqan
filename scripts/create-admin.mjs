@@ -28,7 +28,7 @@ function loadEnv() {
   }
 }
 
-const env = loadEnv();
+const env = process.env.NEXT_PUBLIC_SUPABASE_URL ? process.env : loadEnv();
 const url = env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const serviceKey =
   env.SUPABASE_SECRET_KEY ??
@@ -122,7 +122,7 @@ console.log(`Profile ${userId} promoted to ADMIN.`);
 console.log("");
 console.log("  URL:      http://localhost:3000/admin-login");
 console.log(`  Email:    ${email}`);
-console.log(`  Password: ${password}`);
+
 console.log("");
 console.log("For a HOSTED project, run this in the SQL editor:");
 console.log(

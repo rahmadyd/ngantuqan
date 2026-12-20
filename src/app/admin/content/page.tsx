@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BarChart3 } from "lucide-react";
+import { homeKeys, homeSetting } from "@/lib/validations/home";
+import { sectionKeys, settingKey } from "@/lib/validations/about";
 import { AdminPage, DataTable } from "@/components/admin/admin-page";
 import { requireAdmin } from "@/lib/supabase/guards";
 import { createClient } from "@/lib/supabase/server";
@@ -24,11 +26,13 @@ export default async function AdminContentPage() {
     .select("id, setting_key, setting_value, is_public, updated_at")
     .order("setting_key", { ascending: true });
 
-  const rows = data ?? [];
+  const managed = new Set([...sectionKeys.map(settingKey), ...homeKeys.map(homeSetting), "home.hero"]);
+  const rows = (data ?? []).filter(row => !managed.has(row.setting_key));
 
   return (
     <AdminPage
       title="Website Content"
+      actions={<><Link className="text-primary underline underline-offset-4" href="/admin/pages/home">Edit Home</Link><Link className="text-primary underline underline-offset-4" href="/admin/pages/about">Edit About</Link></>}
       description="Editable copy blocks used across the public site. Public blocks are readable without a session."
     >
       <DataTable

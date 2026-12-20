@@ -1,15 +1,6 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
 
-/**
- * The ngantuqan wordmark.
- *
- * Typographic by default — the repository ships no logo asset. When an image
- * mark is uploaded via Admin > Settings it replaces the type lockup at the
- * same optical height, and the pink terminal dot is suppressed.
- *
- * See docs/05-design-system.md §5.2
- */
 export function Logo({
   logoUrl,
   className,
@@ -22,9 +13,9 @@ export function Logo({
   inverted?: boolean;
 }) {
   const sizes = {
-    sm: "text-lg",
-    md: "text-[1.375rem]",
-    lg: "text-2xl",
+    sm: "w-[7.5rem]",
+    md: "w-[8.875rem]",
+    lg: "w-[10rem]",
   } as const;
 
   if (logoUrl) {
@@ -42,19 +33,14 @@ export function Logo({
   }
 
   return (
-    <span
-      className={cn(
-        "inline-flex items-baseline font-display font-semibold tracking-[-0.03em]",
-        sizes[size],
-        inverted ? "text-on-accent" : "text-text",
-        className,
-      )}
-    >
-      ngantuqan
-      <span
-        aria-hidden="true"
-        className="ml-[0.06em] inline-block size-[0.18em] rounded-full bg-accent"
-      />
-    </span>
+    <Image
+      src={inverted ? "/images/brand/ngantuqan-light.svg" : "/images/brand/ngantuqan-dark.svg"}
+      alt="ngantuqan"
+      width={397}
+      height={64}
+      unoptimized
+      loading="eager"
+      className={cn("h-auto max-w-full", sizes[size], className)}
+    />
   );
 }

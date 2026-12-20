@@ -1,5 +1,7 @@
 "use client";
 
+import { preparePreview } from "./prepare-preview";
+
 import { useRef, useState } from "react";
 import { Eye, ImageIcon, Loader2, Trash2, Upload } from "lucide-react";
 import {
@@ -29,6 +31,8 @@ export function MediaField({
   assets,
   fit = "cover",
   error,
+  onChange,
+  onUploading,
 }: {
   id: string;
   name: string;
@@ -38,12 +42,19 @@ export function MediaField({
   assets: MediaAsset[];
   fit?: "cover" | "contain";
   error?: string;
+  onChange?: (path: string) => void;
+  onUploading?: (busy: boolean) => void;
 }) {
-  const [current, setCurrent] = useState(value);
+  const [current, setPath] = useState(value);
   const [open, setOpen] = useState(false);
   const [library, setLibrary] = useState<MediaAsset[]>(assets);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  function setCurrent(path: string) {
+    setPath(path);
+    onChange?.(path);
+  }
 
   const selected = library.find((asset) => asset.path === current);
 
@@ -65,10 +76,11 @@ export function MediaField({
 
   async function upload(file: File) {
     setUploading(true);
+    onUploading?.(true);
 
     try {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", await preparePreview(file));
 
       const response = await fetch(
         "/api/admin/media/upload?bucket=public-media",
@@ -102,6 +114,7 @@ export function MediaField({
       toast.success(`${asset.fileName} uploaded and chosen.`);
     } finally {
       setUploading(false);
+      onUploading?.(false);
       if (fileRef.current) fileRef.current.value = "";
     }
   }
@@ -133,7 +146,7 @@ export function MediaField({
           )}
         </div>
 
-        <div className="min-w-0 flex-1">
+        <div className={cn("min-w-0 flex-1", onChange && "basis-52")}>
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
               Choose from library

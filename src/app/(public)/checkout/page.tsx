@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Container, Eyebrow } from "@/components/layout/primitives";
+import { Container, ContourMark, Eyebrow } from "@/components/layout/primitives";
 import { CheckoutForm } from "@/components/shop/checkout-form";
 import { getDictionary } from "@/lib/i18n/server";
 import { PageUnavailable } from "@/components/public/page-unavailable";
@@ -25,7 +25,8 @@ export default async function CheckoutPage() {
 
   return (
     <>
-      <section className="border-b border-border bg-surface-sunken py-14 md:py-16">
+      <section className="relative border-b border-border bg-surface-sunken py-14 md:py-16">
+        <ContourMark cropped />
         <Container>
           <Eyebrow>{t.checkout.eyebrow}</Eyebrow>
           <h1 className="mt-4 font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.03em] text-balance">

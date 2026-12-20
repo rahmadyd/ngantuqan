@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import { resetLocalLimits } from "./lib/helpers.mjs";
+import { loadEnv, resetLocalLimits } from "./lib/helpers.mjs";
 import { createClient } from "@supabase/supabase-js";
 
 /**
@@ -11,11 +11,7 @@ import { createClient } from "@supabase/supabase-js";
  * boundary, and both are tested.
  */
 
-const BASE = process.env.BASE_URL ?? "http://localhost:3136";
-const SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
-const SERVICE_KEY =
-  process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+const { BASE_URL: BASE, NEXT_PUBLIC_SUPABASE_URL: SUPABASE_URL, SUPABASE_SECRET_KEY: SERVICE_KEY } = loadEnv();
 if (!SERVICE_KEY) {
   throw new Error("Missing SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY");
 }
@@ -39,7 +35,7 @@ const db = createClient(SUPABASE_URL, SERVICE_KEY, {
 await resetLocalLimits();
 
 const browser = await chromium.launch();
-const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+const context = await browser.newContext({ viewport: { width: Number(process.env.E2E_WIDTH ?? 1440), height: 1000 } });
 const page = await context.newPage();
 
 page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
@@ -125,6 +121,7 @@ await response.finished();
 await page.waitForLoadState("networkidle");
 await page.waitForTimeout(600);
 
+await page.waitForURL(/\/order-confirmation\//);
 const orderUrl = new URL(page.url());
 const orderNumber = orderUrl.pathname.split("/").pop() ?? "";
 const token = orderUrl.searchParams.get("token") ?? "";
@@ -132,7 +129,7 @@ const token = orderUrl.searchParams.get("token") ?? "";
 check(
   "the order lands on the confirmation page",
   page.url().includes(`/order-confirmation/${orderNumber}`),
-  page.url(),
+  orderUrl.pathname,
 );
 check("the order number is issued", /^DO-\d{4}-\d{5}$/.test(orderNumber), orderNumber);
 check("an access token is issued", token.length > 20);
@@ -148,6 +145,22 @@ const { data: order } = await db
   .maybeSingle();
 
 check("the order is stored", Boolean(order?.id));
+const { data: snapshot, error: snapshotError } = await db
+  .from("digital_orders")
+  .select("customer_name, customer_email, total_amount, digital_order_items(product_title, unit_price, quantity)")
+  .eq("order_number", orderNumber)
+  .single();
+const line = snapshot?.digital_order_items?.[0];
+check(
+  "the email snapshot matches the saved order",
+  !snapshotError && snapshot.customer_email === CUSTOMER_EMAIL &&
+    line?.product_title === product.title && line.quantity === 1 &&
+    Number(line.unit_price) === Number(snapshot.total_amount),
+  snapshotError?.message,
+);
+check("confirmation fits the viewport", await page.evaluate(() =>
+  document.documentElement.scrollWidth <= window.innerWidth,
+));
 check(
   "the order starts pending and unpaid",
   order?.payment_status === "PENDING",
@@ -268,9 +281,10 @@ await page.getByRole("button", { name: new RegExp(`Download ${fileName}`) }).cli
 await page.waitForTimeout(2500);
 
 const downloadLink = page.locator("a[download]").first();
+await downloadLink.waitFor({ state: "visible" });
 const href = await downloadLink.getAttribute("href").catch(() => null);
 
-check("a signed download link is minted", Boolean(href?.includes("token=")), href ?? "none");
+check("a signed download link is minted", Boolean(href?.includes("token=")), href ? "link present" : "none");
 
 if (href) {
   const fileResponse = await context.request.get(href);
@@ -279,6 +293,8 @@ if (href) {
     fileResponse.status() === 200,
     `HTTP ${fileResponse.status()}`,
   );
+
+  check("the file matches the uploaded content", (await fileResponse.text()) === "ngantuqan-check");
 
   const anonymous = await fetch(href);
   check(
@@ -307,7 +323,7 @@ await db.from("digital_order_items").delete().eq("digital_order_id", order.id);
 await db.from("digital_orders").delete().eq("id", order.id);
 await db.from("product_files").delete().eq("id", productFile.id);
 await db.storage.from("private-products").remove([filePath]);
-await db.from("activity_logs").delete().gte("created_at", new Date(Date.now() - 3600000).toISOString());
+await db.from("activity_logs").delete().eq("entity_type", "digital_order").eq("entity_id", order.id);
 
 await browser.close();
 

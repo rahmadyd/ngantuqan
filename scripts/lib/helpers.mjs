@@ -2,22 +2,21 @@
  * Shared helpers for the verification scripts.
  */
 import { createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-
 export function loadEnv() {
-  const raw = readFileSync(join(root, ".env.local"), "utf8");
-  const env = {};
-  for (const rawLine of raw.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (match) env[match[1]] = match[2].trim();
+  const env = process.env;
+  for (const key of ["BASE_URL", "NEXT_PUBLIC_SUPABASE_URL"]) {
+    const url = new URL(env[key] || "about:blank");
+    if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
+        !["http:", "https:"].includes(url.protocol)) {
+      throw new Error(key + " must explicitly target a local test server");
+    }
   }
-  return env;
+  return {
+    ...env,
+    SUPABASE_SECRET_KEY: env.SUPABASE_SECRET_KEY ?? env.SUPABASE_SERVICE_ROLE_KEY,
+  };
 }
 
 export function serviceDb(env = loadEnv()) {

@@ -16,7 +16,7 @@ export default async function PublicLoading() {
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className="py-16 md:py-24"
+      className="min-h-screen py-16 md:py-24"
     >
       <span className="sr-only">{t.common.loading}</span>
       <Container>

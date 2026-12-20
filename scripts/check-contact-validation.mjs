@@ -2,7 +2,8 @@
  * Exercises the contact-form validation schema against valid and invalid
  * payloads. Run with:  node --experimental-strip-types scripts/check-contact-validation.mjs
  */
-import { inquirySchema } from "../src/lib/validations/contact.ts";
+import assert from "node:assert/strict";
+import { inquirySchema, inquiryDetails, INQUIRY_TYPES } from "../src/lib/validations/contact.ts";
 
 const cases = [
   {
@@ -11,7 +12,7 @@ const cases = [
       name: "Test User",
       email: "test@example.com",
       company: "Acme",
-      inquiryType: "DESIGN_SERVICE",
+      inquiryType: "LOGO",
       subject: "Need a rebrand",
       message: "We need a full brand identity for our new cafe opening this spring.",
     },
@@ -83,7 +84,7 @@ const cases = [
       name: "Test User",
       email: "test@example.com",
       company: "",
-      inquiryType: "PARTNERSHIP",
+      inquiryType: "OTHER",
       subject: "Partnership idea",
       message: "This message is definitely long enough to pass validation.",
     },
@@ -115,3 +116,13 @@ console.log(
 );
 
 if (failures > 0) process.exit(1);
+
+for (const { value, label } of INQUIRY_TYPES) {
+  const input = inquirySchema.parse({ ...cases[0].input, inquiryType: value });
+  const stored = inquiryDetails(input);
+  const general = value === "GENERAL" || value === "OTHER";
+  assert.equal(stored.inquiry_type, general ? value : "DESIGN_SERVICE");
+  assert.ok(stored.message.endsWith(input.message));
+  if (!general) assert.ok(stored.message.includes(label));
+}
+console.log("PASS all contact form options map to database categories");

@@ -57,7 +57,7 @@ export function DeleteButton({
         title={armed ? "Click again to confirm" : `Delete ${entityLabel}`}
         className={`inline-flex size-8 items-center justify-center rounded-md transition-colors ${
           armed
-            ? "bg-danger text-text hover:bg-danger/90"
+            ? "bg-danger text-black hover:bg-danger/90"
             : "text-muted-foreground hover:bg-danger-surface hover:text-danger"
         }`}
       >
@@ -73,7 +73,7 @@ export function DeleteButton({
       disabled={pending}
       className={`inline-flex h-9 items-center gap-2 rounded-md px-4 font-label text-xs font-medium transition-colors ${
         armed
-          ? "bg-danger text-text hover:bg-danger/90"
+          ? "bg-danger text-black hover:bg-danger/90"
           : "border border-border bg-surface text-muted-foreground hover:border-border-strong hover:text-text"
       }`}
     >

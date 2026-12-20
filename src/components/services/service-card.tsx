@@ -20,10 +20,12 @@ import type { Service } from "@/types/models";
 export async function ServiceCard({
   service,
   className,
+  headingAs: Heading = "h3",
   index,
 }: {
   service: Service;
   className?: string;
+  headingAs?: "h2" | "h3";
   index?: number;
 }) {
   const t = await getDictionary();
@@ -59,14 +61,14 @@ export async function ServiceCard({
           </span>
         ) : null}
 
-        <h3 className="mt-2 font-display text-lg leading-snug font-medium tracking-[-0.02em]">
+        <Heading className="mt-2 font-display text-lg leading-snug font-medium tracking-[-0.02em]">
           <Link
             href={`/services/${service.slug}`}
             className="inline-flex min-h-11 items-center after:absolute after:inset-0"
           >
             {service.title}
           </Link>
-        </h3>
+        </Heading>
 
         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
           {service.description}

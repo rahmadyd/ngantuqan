@@ -57,11 +57,16 @@ export function DataTable<T extends { id: string }>({
   }
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface shadow-sm">
+    <div
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+      className="admin-table overflow-x-auto rounded-lg border border-border bg-surface shadow-sm"
+    >
       <table className="w-full min-w-[640px] border-collapse text-left">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-border bg-surface-sunken">
+          <tr className="border-b border-border bg-background">
             {columns.map((column) => (
               <th
                 key={column.key}
@@ -75,7 +80,7 @@ export function DataTable<T extends { id: string }>({
         </thead>
         <tbody className="divide-y divide-border">
           {rows.map((row) => (
-            <tr key={row.id} className="transition-colors hover:bg-surface-sunken">
+            <tr key={row.id} className="transition-colors hover:bg-surface-raised">
               {columns.map((column) => (
                 <td
                   key={column.key}

@@ -23,17 +23,22 @@ type Db = SupabaseClient<Database>;
 export async function listBucketFiles(
   supabase: Db,
   bucket: string,
-  maxDepth = 2,
 ): Promise<StorageEntry[]> {
-  async function walk(prefix: string, depth: number): Promise<StorageEntry[]> {
-    const { data } = await supabase.storage.from(bucket).list(prefix, { limit: 200 });
-
-    const entries: StorageEntry[] = [];
-
-    for (const item of data ?? []) {
-      const path = prefix ? `${prefix}/${item.name}` : item.name;
-
-      if (item.id) {
+  const entries: StorageEntry[] = [];
+  const folders = [""];
+  const limit = 200;
+  for (const prefix of folders) {
+    for (let offset = 0; ; offset += limit) {
+      const { data, error } = await supabase.storage.from(bucket).list(prefix, {
+        limit, offset, sortBy: { column: "name", order: "asc" },
+      });
+      if (error) throw error;
+      for (const item of data) {
+        const path = prefix ? prefix + "/" + item.name : item.name;
+        if (!item.id) {
+          folders.push(path);
+          continue;
+        }
         entries.push({
           path,
           name: item.name,
@@ -41,15 +46,11 @@ export async function listBucketFiles(
           mimeType: item.metadata?.mimetype ?? null,
           updatedAt: item.updated_at ?? null,
         });
-      } else if (depth < maxDepth) {
-        entries.push(...(await walk(path, depth + 1)));
       }
+      if (data.length < limit) break;
     }
-
-    return entries;
   }
-
-  return walk("", 0);
+  return entries;
 }
 
 function toNumber(value: unknown): number | null {

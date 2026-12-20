@@ -90,7 +90,7 @@ export default async function TermsPage() {
                 full in our{" "}
                 <a
                   href="/digital-product-license"
-                  className="text-primary underline-offset-4 hover:underline"
+                  className="text-primary underline underline-offset-4 hover:decoration-2"
                 >
                   Digital Product Licence
                 </a>

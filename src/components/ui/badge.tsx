@@ -16,7 +16,7 @@ const badgeVariants = cva(
       variant: {
         neutral: "border border-border bg-surface-sunken text-muted",
         primary: "border border-border-strong bg-surface text-text",
-        pink: "border border-accent bg-accent text-text",
+        pink: "border border-accent bg-accent text-on-accent",
         outline: "border border-border-strong bg-transparent text-text",
         success: "border border-success/25 bg-success-surface text-success",
         warning: "border border-warning/25 bg-warning-surface text-warning",

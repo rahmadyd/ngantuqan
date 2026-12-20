@@ -42,3 +42,13 @@ export const inquirySchema = z.object({
 });
 
 export type InquiryInput = z.infer<typeof inquirySchema>;
+
+/** Keep the specific request alongside the database's broader design category. */
+export function inquiryDetails(input: InquiryInput) {
+  const type = input.inquiryType;
+  if (type === "GENERAL" || type === "OTHER") {
+    return { inquiry_type: type, message: input.message } as const;
+  }
+  const label = INQUIRY_TYPES.find((item) => item.value === type)?.label ?? type;
+  return { inquiry_type: "DESIGN_SERVICE", message: "[" + label + "]\n\n" + input.message } as const;
+}

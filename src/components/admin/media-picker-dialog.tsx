@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { ImageIcon, Loader2, Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -27,23 +27,37 @@ export function MediaPickerDialog({
 }) {
   const fileRef = useRef<HTMLInputElement>(null);
 
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    const trigger = document.activeElement;
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      if (trigger instanceof HTMLElement) trigger.focus();
+    };
+  }, []);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <dialog
+      role="dialog"
+      ref={dialogRef}
+      aria-label="Media library"
+      onCancel={onClose}
+      className="fixed inset-0 m-auto w-full max-w-none bg-transparent p-4 text-text backdrop:bg-black/60"
+    >
       <button
         type="button"
         aria-label="Close the library"
+        tabIndex={-1}
         onClick={onClose}
-        className="absolute inset-0 bg-text/50"
+        className="fixed inset-0"
       />
-
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Media library"
-        className="relative flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl"
-      >
-        <div className="flex h-14 shrink-0 items-center justify-between border-b border-border px-5">
-          <h2 className="font-display text-lg font-semibold">Media library</h2>
+      <div className="relative mx-auto flex max-h-[85vh] w-full max-w-4xl flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-xl">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-1 border-b border-border px-2 sm:px-5">
+          <h2 className="font-display text-base font-semibold sm:text-lg">Media library</h2>
 
           <div className="flex items-center gap-2">
             <Button
@@ -117,14 +131,14 @@ export function MediaPickerDialog({
           ref={fileRef}
           type="file"
           accept="image/*"
-          className="sr-only"
+          className="hidden"
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) onUpload(file);
           }}
         />
       </div>
-    </div>
+    </dialog>
   );
 }
 

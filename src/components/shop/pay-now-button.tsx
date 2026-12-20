@@ -17,12 +17,10 @@ import { Button } from "@/components/ui/button";
  */
 export function PayNowButton({
   orderNumber,
-  email,
-  provider,
+  token,
 }: {
   orderNumber: string;
-  email: string;
-  provider: string;
+  token: string;
 }) {
   const [state, formAction, pending] = useActionState<HostedPaymentState, FormData>(
     startHostedPayment,
@@ -37,9 +35,8 @@ export function PayNowButton({
 
   return (
     <form action={formAction} className="mt-4">
+      <input type="hidden" name="token" value={token} />
       <input type="hidden" name="order_number" value={orderNumber} />
-      <input type="hidden" name="email" value={email} />
-      <input type="hidden" name="provider" value={provider} />
 
       <Button type="submit" size="lg" disabled={pending}>
         <CreditCard aria-hidden="true" />
@@ -47,7 +44,7 @@ export function PayNowButton({
       </Button>
 
       {state.message ? (
-        <p className="mt-2 text-sm text-danger">{state.message}</p>
+        <p role="alert" className="mt-2 text-sm text-danger">{state.message}</p>
       ) : null}
     </form>
   );

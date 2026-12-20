@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -146,43 +147,34 @@ export async function submitCheckout(
     };
   }
 
-  // The studio is told, and the customer is told their files are waiting.
-  try {
-    const { sendDigitalOrderNotification } = await import("@/lib/email/send");
+  after(async () => {
+    try {
+      const { data: order, error } = await createAdminClient()
+        .from("digital_orders")
+        .select("customer_name, customer_email, total_amount, digital_order_items(product_title, unit_price, quantity)")
+        .eq("order_number", orderNumber)
+        .single();
 
-    const { data: products } = await supabase
-      .from("products")
-      .select("id, title, price, discount_price")
-      .in(
-        "id",
-        items.data.map((item) => item.product_id),
-      );
+      if (error || !order?.digital_order_items.length) {
+        throw new Error(error?.message ?? "Order has no items");
+      }
 
-    const lines = items.data.map((item) => {
-      const product = (products ?? []).find(
-        (entry) => entry.id === item.product_id,
-      );
-      const unitPrice = Number(
-        product?.discount_price ?? product?.price ?? 0,
-      );
-
-      return {
-        title: product?.title ?? "Digital product",
-        quantity: item.quantity,
-        unitPrice,
-      };
-    });
-
-    await sendDigitalOrderNotification({
-      orderNumber,
-      customerName: input.customer_name,
-      customerEmail: input.customer_email,
-      items: lines,
-      total,
-    });
-  } catch (emailError) {
-    console.error("[checkout] notification failed:", emailError);
-  }
+      const { sendDigitalOrderNotification } = await import("@/lib/email/send");
+      await sendDigitalOrderNotification({
+        orderNumber,
+        customerName: order.customer_name,
+        customerEmail: order.customer_email,
+        total: Number(order.total_amount),
+        items: order.digital_order_items.map((item) => ({
+          title: item.product_title,
+          quantity: item.quantity,
+          unitPrice: Number(item.unit_price),
+        })),
+      });
+    } catch (emailError) {
+      console.error("[checkout] notification failed:", orderNumber, emailError);
+    }
+  });
 
   const token = createOrderAccessToken(orderNumber, input.customer_email);
 
@@ -205,8 +197,7 @@ export async function submitCheckout(
 
     checkoutUrl = session.checkoutUrl;
   } catch (paymentError) {
-    // The order exists, so the customer can still pay it by hand. A provider
-    // that fails here is logged rather than swallowed.
+    // The confirmation page can request another link for the same order.
     console.error("[checkout] the payment could not be prepared:", paymentError);
   }
 
@@ -237,17 +228,19 @@ export async function startHostedPayment(
 ): Promise<HostedPaymentState> {
   const t = await getDictionary();
   const orderNumber = text(formData, "order_number");
-  const email = text(formData, "email");
-  const provider = text(formData, "provider");
+  const access = orderNumber && verifyOrderAccessToken(text(formData, "token"), orderNumber);
 
-  if (!orderNumber || !email) {
+  if (!orderNumber || !access) {
     return {
       status: "error",
       message: t.actions.orderNotFound,
     };
   }
 
-  const url = await createPaymentLink(orderNumber, email, provider);
+  const url = await createPaymentLink(orderNumber, access.email).catch((error) => {
+    console.error("[checkout] payment retry failed:", error);
+    return null;
+  });
 
   if (!url) {
     return {
@@ -296,15 +289,13 @@ export async function verifyOrderAccess(
 
   const input = parsed.data;
   const admin = createAdminClient();
-  // The pair is checked in the database, not in the browser.
   const { data: order } = await admin
     .from("digital_orders")
     .select("id, order_number, customer_email")
     .eq("order_number", input.order_number)
-    .ilike("customer_email", input.email)
     .maybeSingle();
 
-  if (!order) {
+  if (!order || order.customer_email.toLowerCase() !== input.email.toLowerCase()) {
     return {
       status: "error",
       message: t.actions.orderPairNotFound,

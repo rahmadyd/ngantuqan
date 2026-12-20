@@ -3,26 +3,26 @@ import { Container, Section, SectionHeading } from "@/components/layout/primitiv
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/feedback";
-import { getDictionary } from "@/lib/i18n/server";
+import { homeCopy } from "@/lib/queries/home";
 import type { Project } from "@/types/models";
 
 export async function SelectedWorks({ projects }: { projects: Project[] }) {
-  const t = await getDictionary();
+  const { text, links } = await homeCopy("works");
 
   return (
     <Section>
       <Container>
         <SectionHeading
           index="02"
-          eyebrow={t.works.eyebrow}
-          title={t.works.title}
-          lede={t.works.lede}
+          eyebrow={text.eyebrow}
+          title={text.title}
+          lede={text.lede}
           action={
             <Link
-              href="/work"
+              href={links.button}
               className="group inline-flex min-h-11 items-center gap-2 font-label text-sm font-medium text-text transition-colors hover:text-text"
             >
-              {t.works.button}
+              {text.button}
               <span
                 aria-hidden="true"
                 className="h-0.5 w-6 bg-text transition-[width] duration-150 ease-out group-hover:w-10"
@@ -46,11 +46,11 @@ export async function SelectedWorks({ projects }: { projects: Project[] }) {
         ) : (
           <EmptyState
             className="mt-10"
-            title={t.works.emptyTitle}
-            description={t.works.emptyDescription}
+            title={text.emptyTitle}
+            description={text.emptyDescription}
             action={
-              <ButtonLink href="/work" variant="outline">
-                {t.works.button}
+              <ButtonLink href={links.button} variant="outline">
+                {text.button}
               </ButtonLink>
             }
           />

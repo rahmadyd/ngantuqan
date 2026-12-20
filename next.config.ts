@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
 const nextConfig: NextConfig = {
+  // Keep database-backed descriptions in the initial head for HTML-only readers.
+  htmlLimitedBots: /.*/,
+
   // The dev server writes to its own directory.
   //
   // A production build and a running dev server otherwise share `.next`, and

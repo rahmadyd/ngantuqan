@@ -10,8 +10,10 @@ import {
 import { EmptyState } from "@/components/ui/feedback";
 import { deleteMediaFile } from "@/lib/actions/admin-media";
 import { requireAdmin } from "@/lib/supabase/guards";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { listBucketFiles, publicMediaUrl } from "@/lib/supabase/storage";
+import { FREE_STORAGE_BYTES, usageLevel } from "@/lib/media-budget";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -21,22 +23,44 @@ export const metadata: Metadata = {
 
 const BUCKETS = ["public-media", "private-products", "private-attachments"] as const;
 
+// RLS hides private objects from the session client. Return only their combined size.
+async function privateStorageBytes() {
+  try {
+    const admin = createAdminClient();
+    const lists = await Promise.all(
+      BUCKETS.filter(bucket => bucket !== "public-media").map(bucket => listBucketFiles(admin, bucket)),
+    );
+    let bytes = 0;
+    for (const file of lists.flat()) {
+      if (file.size === null) return null;
+      bytes += file.size;
+    }
+    return bytes;
+  } catch {
+    return null;
+  }
+}
+
 export default async function AdminMediaPage() {
   await requireAdmin();
   const supabase = await createClient();
 
-  const [results, { data: index }] = await Promise.all([
+  const [results, { data: index }, privateBytes] = await Promise.all([
     Promise.all(
-      BUCKETS.map(async (bucket) => ({
-        bucket,
-        files: await listBucketFiles(supabase, bucket),
-      })),
+      BUCKETS.map(async (bucket) => {
+        try {
+          return { bucket, files: await listBucketFiles(supabase, bucket), failed: false };
+        } catch {
+          return { bucket, files: [], failed: true };
+        }
+      }),
     ),
     // The library's own index: what each asset is called and what it says.
     supabase
       .from("media")
       .select("id, bucket, path, file_name, alt_text, created_at")
       .order("created_at", { ascending: false }),
+    privateStorageBytes(),
   ]);
 
   const mediaByPath = new Map(
@@ -45,18 +69,50 @@ export default async function AdminMediaPage() {
 
   const total = results.reduce((sum, result) => sum + result.files.length, 0);
 
+  const previews = results[0];
+  const incomplete = privateBytes === null || previews.failed || previews.files.some(file => file.size === null);
+  const bytes = previews.files.reduce((n, f) => n + (f.size ?? 0), privateBytes ?? 0);
+  const level = usageLevel(bytes);
+  const percent = (bytes / FREE_STORAGE_BYTES) * 100;
+
   return (
     <AdminPage
       title="Media Library"
       description="Files across all storage buckets. Public previews are world-readable; product files are private and only served through signed URLs after payment."
     >
+      <section aria-labelledby="storage-label" className="space-y-3 border-y border-border py-5">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="storage-label" className="font-display text-lg font-semibold">Project storage</h2>
+          <span className="text-sm tabular-nums">
+            {incomplete ? "Incomplete data" : (bytes / 1_000_000).toFixed(2) + " MB / 1 GB"}
+          </span>
+        </div>
+        {!incomplete && (
+          <div role="meter" aria-labelledby="storage-label" aria-valuemin={0} aria-valuemax={100}
+            aria-valuenow={Math.min(100, percent)} aria-valuetext={percent.toFixed(2) + "% of the free allowance"}
+            className="h-2 overflow-hidden rounded-sm bg-surface-raised">
+            <div className="h-full bg-accent" style={{ width: Math.min(100, percent) + "%" }} />
+          </div>
+        )}
+        <p className="text-sm text-muted-foreground">
+          Estimate for the three buckets in this project. Other projects can share the same free allowance.
+        </p>
+        {incomplete ? (
+          <p role="alert" className="text-warning">Some sizes could not be read. Check Supabase usage before uploading.</p>
+        ) : level !== "normal" && (
+          <p role="alert" className={level === "warning" ? "text-warning" : "text-danger"}>
+            {level === "full" ? "Free storage target reached." : "Storage is " + percent.toFixed(1) + "% full."}
+            {" "}Review file sizes and check your backups before removing anything.
+          </p>
+        )}
+      </section>
       <MediaUploader />
 
-      {total === 0 ? (
+      {total === 0 && !incomplete ? (
         <EmptyState
           icon={ImageIcon}
-          title="No files uploaded yet"
-          description="Images and product files uploaded from the admin panel will appear here."
+          title="No files to display"
+          description="Only files visible to your account appear in this list."
         />
       ) : (
         <div className="space-y-8">
@@ -95,13 +151,11 @@ export default async function AdminMediaPage() {
                       >
                         <div className="relative aspect-square bg-surface-sunken">
                           {isImage && result.bucket === "public-media" ? (
-                            // The image optimizer fetches the URL on the
-                            // server without the administrator's cookies, so it
-                            // cannot read an admin-only route. A plain <img>
-                            // keeps the session with the request.
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
-                              src={`/api/admin/media/file?bucket=${result.bucket}&path=${encodeURIComponent(file.path)}`}
+                              loading="lazy"
+                              decoding="async"
+                              src={publicUrl ?? undefined}
                               alt={file.path}
                               className="absolute inset-0 size-full object-cover"
                             />

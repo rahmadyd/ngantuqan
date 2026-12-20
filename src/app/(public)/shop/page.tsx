@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PackageOpen } from "lucide-react";
 import { Suspense } from "react";
-import { Container, Eyebrow } from "@/components/layout/primitives";
+import { Container, ContourMark, Eyebrow } from "@/components/layout/primitives";
 import { ProductCard } from "@/components/shop/product-card";
 import { ProductFilters } from "@/components/shop/product-filters";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -42,9 +42,9 @@ export default async function ShopPage({
     return <PageUnavailable pageKey="shop" />;
   }
 
-  const category = params.category;
-  const search = params.q;
-  const sort = params.sort as "newest" | "price-asc" | "price-desc" | undefined;
+  const category = typeof params.category === "string" ? params.category : undefined;
+  const search = typeof params.q === "string" ? params.q.trim() : undefined;
+  const sort = params.sort === "price-asc" || params.sort === "price-desc" ? params.sort : "newest";
   const page = parsePageParam(params.page);
 
   const [categories, products] = await Promise.all([
@@ -53,7 +53,7 @@ export default async function ShopPage({
       categorySlug: category,
       search,
       sort,
-      limit: PAGE_SIZE,
+      limit: PAGE_SIZE + 1,
       offset: (page - 1) * PAGE_SIZE,
       locale,
     }),
@@ -61,7 +61,8 @@ export default async function ShopPage({
 
   return (
     <>
-      <section className="border-b border-border bg-surface-sunken py-16 md:py-20">
+      <section className="relative border-b border-border bg-surface-sunken py-16 md:py-20">
+        <ContourMark cropped />
         <Container>
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -103,16 +104,17 @@ export default async function ShopPage({
           ) : (
             <>
               <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {products.map((product, index) => (
+                {products.slice(0, PAGE_SIZE).map((product) => (
                   <ProductCard
+                    headingAs="h2"
                     key={product.id}
                     product={product}
-                    priority={index < 3}
+                    quickAdd
                   />
                 ))}
               </div>
 
-              {products.length === PAGE_SIZE ? (
+              {page > 1 || products.length > PAGE_SIZE ? (
                 <nav
                   aria-label="Pagination"
                   className="mt-14 flex items-center justify-center gap-3"
@@ -133,17 +135,19 @@ export default async function ShopPage({
                   <span className="font-label text-sm text-muted">
                     {fill(t.common.page, { number: page })}
                   </span>
-                  <ButtonLink
-                    href={`/shop?${new URLSearchParams(
-                      Object.entries({ category, q: search, sort }).filter(
-                        ([, value]) => value,
-                      ) as [string, string][],
-                    ).toString()}&page=${page + 1}`}
-                    variant="outline"
-                    size="sm"
-                  >
-                    {t.common.next}
-                  </ButtonLink>
+                  {products.length > PAGE_SIZE ? (
+                    <ButtonLink
+                      href={`/shop?${new URLSearchParams(
+                        Object.entries({ category, q: search, sort }).filter(
+                          ([, value]) => value,
+                        ) as [string, string][],
+                      ).toString()}&page=${page + 1}`}
+                      variant="outline"
+                      size="sm"
+                    >
+                      {t.common.next}
+                    </ButtonLink>
+                  ) : null}
                 </nav>
               ) : null}
             </>

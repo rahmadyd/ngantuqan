@@ -17,12 +17,14 @@ import type { Project } from "@/types/models";
 export async function ProjectCard({
   project,
   className,
+  headingAs: Heading = "h3",
   priority = false,
   featured = false,
   index,
 }: {
   project: Project;
   className?: string;
+  headingAs?: "h2" | "h3";
   priority?: boolean;
   featured?: boolean;
   nature?: boolean;
@@ -79,14 +81,14 @@ export async function ProjectCard({
           ) : null}
         </div>
 
-        <h3 className="mt-3 font-display text-xl leading-snug font-medium tracking-[-0.02em]">
+        <Heading className="mt-3 font-display text-xl leading-snug font-medium tracking-[-0.02em]">
           <Link
             href={`/work/${project.slug}`}
             className="inline-flex min-h-11 items-center after:absolute after:inset-0"
           >
             {project.title}
           </Link>
-        </h3>
+        </Heading>
 
         {project.client_name ? (
           <p className="mt-1 font-label text-sm text-muted-foreground">

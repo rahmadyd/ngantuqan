@@ -12,29 +12,14 @@
  * Run with:  node scripts/check-payments.mjs
  * Needs the dev server (npm run dev) and the local Supabase stack.
  */
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "playwright";
-import { resetLocalLimits } from "./lib/helpers.mjs";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-function loadEnv() {
-  const raw = readFileSync(join(root, ".env.local"), "utf8");
-  const env = {};
-  for (const rawLine of raw.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (match) env[match[1]] = match[2].trim();
-  }
-  return env;
-}
+import { resetLocalLimits, loadEnv } from "./lib/helpers.mjs";
 
 const env = loadEnv();
 
-const BASE = process.env.BASE_URL ?? "http://localhost:3136";
+const BASE = env.BASE_URL;
 const STAMP = Date.now().toString(36).toUpperCase();
 const TEST_IP = `203.0.113.${120 + Math.floor(Math.random() * 120)}`;
 

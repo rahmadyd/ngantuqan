@@ -1,5 +1,5 @@
 import { Container, Section, SectionHeading } from "@/components/layout/primitives";
-import { getDictionary } from "@/lib/i18n/server";
+import { homeCopy } from "@/lib/queries/home";
 import type { Testimonial } from "@/types/models";
 
 /**
@@ -18,14 +18,14 @@ export async function Testimonials({
 }: {
   testimonials: Testimonial[];
 }) {
-  const t = await getDictionary();
+  const { text } = await homeCopy("testimonials");
 
   if (testimonials.length === 0) return null;
 
   return (
     <Section>
       <Container>
-        <SectionHeading index="07" eyebrow={t.testimonials.eyebrow} title={t.testimonials.title} />
+        <SectionHeading index="07" eyebrow={text.eyebrow} title={text.title} />
 
         <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {testimonials.slice(0, 3).map((testimonial) => (
