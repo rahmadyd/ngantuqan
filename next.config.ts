@@ -3,6 +3,10 @@ import type { NextConfig } from "next";
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
 const nextConfig: NextConfig = {
+  // Keep database-backed descriptions in the initial head for HTML-only readers.
+  poweredByHeader: false,
+  htmlLimitedBots: /.*/,
+
   // The dev server writes to its own directory.
   //
   // A production build and a running dev server otherwise share `.next`, and
@@ -26,7 +30,7 @@ const nextConfig: NextConfig = {
     // image from a private address. The hosts that can be optimised at all
     // are still limited by `remotePatterns`, so this does not open the door
     // to any other address.
-    dangerouslyAllowLocalIP: true,
+    dangerouslyAllowLocalIP: Boolean(supabaseUrl && ["localhost", "127.0.0.1"].includes(new URL(supabaseUrl).hostname)),
     // Supabase Storage serves public preview images from the project host.
     remotePatterns: supabaseUrl
       ? [

@@ -15,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Overview â€” Admin",
+  title: "Overview | Admin",
   robots: { index: false, follow: false },
 };
 
@@ -28,7 +28,7 @@ const INQUIRY_TYPE_LABELS: Record<string, string> = {
 };
 
 /**
- * The audit trail is written in machine words â€” "update", "site_setting" â€”
+ * The audit trail is written in machine words like "update" and "site_setting"
  * because that is what a log is for. The studio reads it in sentences.
  */
 const ACTIVITY_ACTION_LABELS: Record<string, string> = {
@@ -71,7 +71,7 @@ interface ServiceOrderRow {
 /**
  * Buckets orders into the last twelve months.
  *
- * Revenue counts only paid transactions â€” a pending order is not money in the
+ * Revenue counts only paid transactions. A pending order is not money in the
  * bank. Order counts include everything, because a pending order is still an
  * order the studio has to handle.
  */
@@ -295,7 +295,7 @@ export default async function AdminOverviewPage() {
                         {inquiry.subject}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {inquiry.name} Â§ {inquiry.email}
+                        {inquiry.name} · {inquiry.email}
                       </p>
                     </div>
                     <Badge
@@ -353,7 +353,7 @@ export default async function AdminOverviewPage() {
                         {order.order_number}
                       </p>
                       <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {order.customer_name} Â§ {order.customer_email}
+                        {order.customer_name} · {order.customer_email}
                       </p>
                     </div>
                     <Badge variant="neutral" className="shrink-0">

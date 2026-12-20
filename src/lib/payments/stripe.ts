@@ -52,6 +52,8 @@ interface StripeSession {
   id: string;
   url: string | null;
   payment_status: string;
+  currency: string;
+  amount_total: number;
   payment_intent: string | null;
   client_reference_id?: string | null;
   metadata?: Record<string, string> | null;
@@ -105,7 +107,7 @@ export class StripeProvider implements PaymentProvider {
   async instructions(): Promise<PaymentInstructions> {
     return {
       heading: "Pay by card",
-      body: "You are paying on Stripe's checkout page. The files unlock as soon as Stripe confirms the payment, usually within a second.",
+      body: "Select Pay now to open Stripe. If checkout did not open, try again here. Your files unlock after Stripe confirms payment.",
       account: null,
     };
   }
@@ -153,7 +155,9 @@ export class StripeProvider implements PaymentProvider {
 
     if (!settled) return null;
 
-    const session = event.data.object;
+    const session = event.data?.object;
+    if (!session?.id || !session.payment_intent || !Number.isSafeInteger(session.amount_total)) return null;
+    if (session.client_reference_id && session.metadata?.order_number && session.client_reference_id !== session.metadata.order_number) return null;
     const orderNumber =
       session.metadata?.order_number ?? session.client_reference_id ?? null;
 
@@ -162,6 +166,8 @@ export class StripeProvider implements PaymentProvider {
     return {
       provider: this.id,
       orderNumber,
+      amountMinor: session.amount_total,
+      currency: session.currency,
       status: session.payment_status === "paid" ? "PAID" : "PENDING",
       reference: session.payment_intent ?? session.id,
     };
@@ -225,6 +231,8 @@ export class StripeProvider implements PaymentProvider {
 
     return {
       id: payload.id,
+      currency,
+      amount_total: amount,
       url: payload.url ?? null,
       payment_status: "unpaid",
       payment_intent: null,

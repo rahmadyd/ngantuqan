@@ -22,12 +22,10 @@ import { fill } from "@/lib/i18n/format";
 export function DownloadButton({
   orderNumber,
   email,
-  token,
   fileName,
 }: {
   orderNumber: string;
   email: string;
-  token: string;
   fileName: string;
 }) {
   const [state, formAction, isPending] = useActionState<
@@ -40,7 +38,6 @@ export function DownloadButton({
     <form action={formAction} className="space-y-3">
       <input type="hidden" name="order_number" value={orderNumber} />
       <input type="hidden" name="email" value={email} />
-      <input type="hidden" name="token" value={token} />
 
       <Button type="submit" size="sm" disabled={isPending}>
         <Download aria-hidden="true" />

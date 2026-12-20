@@ -1,5 +1,8 @@
 "use client";
 
+import { MAX_PRODUCT_BYTES } from "@/lib/media-budget";
+import { preparePreview } from "./prepare-preview";
+
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Upload } from "lucide-react";
@@ -41,9 +44,14 @@ export function MediaUploader({
       return;
     }
 
+    if (bucket === "private-products" && file.size > MAX_PRODUCT_BYTES) {
+      toast.error("Product files must be 50 MB or smaller.");
+      return;
+    }
+
     startTransition(async () => {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", bucket === "public-media" ? await preparePreview(file) : file);
 
       const params = new URLSearchParams({ bucket });
       if (productId) params.set("productId", productId);
@@ -119,7 +127,7 @@ export function MediaUploader({
         </div>
       ) : null}
 
-      <div className="min-w-56 flex-1">
+      <div className="min-w-0 basis-56 flex-1">
         <span className="font-label text-sm font-medium text-text">File</span>
 
         {/* The browser's own file field is styled by the operating system, so
@@ -151,6 +159,11 @@ export function MediaUploader({
         <Upload aria-hidden="true" />
         {pending ? "Uploading…" : "Upload"}
       </Button>
+      <p className="w-full text-xs leading-relaxed text-muted-foreground">
+        {bucket === "public-media"
+          ? "Up to 10 MB. Large JPEG and static PNG previews may be saved as smaller WebP files up to 2048 px. Keep your originals."
+          : "Up to 50 MB per file. Private downloads keep the original format and quality."}
+      </p>
     </form>
   );
 }

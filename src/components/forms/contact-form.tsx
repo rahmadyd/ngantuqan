@@ -1,4 +1,5 @@
 "use client";
+import { Turnstile } from "@/components/turnstile";
 
 import { useActionState, useEffect, useRef } from "react";
 import { AlertCircle, CheckCircle2 } from "lucide-react";
@@ -138,6 +139,7 @@ export function ContactForm() {
         submittedValues.current = getValues();
       }}
     >
+      <Turnstile action="contact" key={isPending ? "pending" : "ready"} />
       {state.status === "error" && state.message ? (
         <Alert variant="danger" title={t.contact.couldNotSend}>
           {state.message}

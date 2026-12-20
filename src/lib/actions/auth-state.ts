@@ -1,5 +1,5 @@
 export interface LoginState {
-  status: "idle" | "error";
+  status: "idle" | "error" | "challenge";
   message: string;
   fieldErrors: Partial<Record<"email" | "password", string>>;
 }

@@ -122,22 +122,17 @@ export async function paymentInstructions(
 export async function createPaymentLink(
   orderNumber: string,
   email: string,
-  providerId?: string | null,
 ): Promise<string | null> {
-  const provider = getPaymentProviderForOrder(providerId);
-
-  if (!provider.paymentLink) return null;
-
-  const admin = createAdminClient();
-
-  const { data: order } = await admin
+  const { data: order } = await createAdminClient()
     .from("digital_orders")
-    .select("order_number, customer_name, customer_email, total_amount, transaction_reference")
+    .select("order_number, customer_name, customer_email, total_amount, transaction_reference, payment_provider")
     .eq("order_number", orderNumber)
-    .ilike("customer_email", email)
+    .eq("payment_status", "PENDING")
     .maybeSingle();
 
-  if (!order) return null;
+  if (!order || order.customer_email.toLowerCase() !== email.toLowerCase()) return null;
+  const provider = getPaymentProviderForOrder(order.payment_provider);
+  if (!provider.paymentLink) return null;
 
   return provider.paymentLink({
     orderNumber: order.order_number,
@@ -166,6 +161,19 @@ export async function applyProviderVerification(
   verification: PaymentVerification,
 ): Promise<PaymentApplication> {
   const admin = createAdminClient();
+
+  const { data: pending } = await admin.from("digital_orders")
+    .select("payment_status, total_amount, transaction_reference")
+    .eq("order_number", verification.orderNumber)
+    .eq("payment_provider", verification.provider).maybeSingle();
+  if (!pending || verification.status !== "PAID" || verification.provider !== "stripe" ||
+      verification.currency !== "idr" || verification.amountMinor !== Math.round(Number(pending.total_amount) * 100) ||
+      !verification.reference || pending.payment_status === "REFUNDED") {
+    return { ok: false, message: "Payment not verified." };
+  }
+  if (pending.payment_status === "PAID") {
+    return { ok: pending.transaction_reference === verification.reference, message: "Already settled." };
+  }
 
   const { data, error } = await admin.rpc(
     "confirm_digital_order_payment_from_provider",

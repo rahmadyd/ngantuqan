@@ -47,7 +47,7 @@ export default async function AdminDigitalOrdersPage() {
                 <Link
                   href={`/admin/digital-orders/${row.id}`}
                   prefetch={false}
-                  className="font-label font-medium text-primary underline-offset-4 hover:underline"
+                  className="font-label font-medium whitespace-nowrap tabular-nums text-primary underline-offset-4 hover:underline"
                 >
                   {row.order_number}
                 </Link>
@@ -79,7 +79,7 @@ export default async function AdminDigitalOrdersPage() {
                 return <span className="text-muted">–</span>;
               }
               return (
-                <ul className="space-y-0.5">
+                <ul className="min-w-36 space-y-0.5">
                   {items.map((item) => (
                     <li key={item.id} className="font-label text-xs text-muted">
                       {item.quantity} × {item.product_title}
@@ -93,7 +93,7 @@ export default async function AdminDigitalOrdersPage() {
             key: "amount",
             header: "Amount",
             render: (row) => (
-              <span className="tabular-nums font-medium">
+              <span className="whitespace-nowrap tabular-nums font-medium">
                 {formatCurrency(row.total_amount)}
               </span>
             ),

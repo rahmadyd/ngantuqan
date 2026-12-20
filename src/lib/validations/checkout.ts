@@ -28,7 +28,7 @@ export const checkoutSchema = z.object({
     .string()
     .trim()
     .min(1, "Please enter your email address.")
-    .email("Please enter a valid email address."),
+    .max(254).email("Please enter a valid email address."),
   cart: z.string().min(2, "Your cart is empty."),
 });
 
@@ -36,21 +36,21 @@ export const orderAccessSchema = z.object({
   order_number: z
     .string()
     .trim()
-    .regex(/^DO-\d{4}-\d{5}$/i, "That does not look like an order number."),
+    .regex(/^DO-\d{4}-(?:\d{5}|[A-F0-9]{20})$/i, "That does not look like an order number."),
   email: z
     .string()
     .trim()
     .min(1, "Please enter your email address.")
-    .email("Please enter a valid email address."),
+    .max(254).email("Please enter a valid email address."),
 });
 
 export const downloadRequestSchema = z.object({
   order_number: z
     .string()
     .trim()
-    .regex(/^DO-\d{4}-\d{5}$/i, "That does not look like an order number."),
-  email: z.string().trim().email("Please enter a valid email address."),
-  token: z.string().min(10),
+    .regex(/^DO-\d{4}-(?:\d{5}|[A-F0-9]{20})$/i, "That does not look like an order number."),
+  email: z.string().trim().max(254).email("Please enter a valid email address."),
+
 });
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;

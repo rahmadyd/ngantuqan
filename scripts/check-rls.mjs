@@ -4,22 +4,8 @@
  *
  * Run with:  node scripts/check-rls.mjs
  */
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { loadEnv } from "./lib/helpers.mjs";
 import { createClient } from "@supabase/supabase-js";
-
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-function loadEnv() {
-  const raw = readFileSync(join(root, ".env.local"), "utf8");
-  const env = {};
-  for (const line of raw.split("\n")) {
-    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (match) env[match[1]] = match[2].trim();
-  }
-  return env;
-}
 
 const env = loadEnv();
 const url = env.NEXT_PUBLIC_SUPABASE_URL;
@@ -134,6 +120,16 @@ check(
   publicMedia.error?.message ?? "readable",
 );
 
+for (const [name, args] of Object.entries({
+  record_purchase: {p_customer_name:"Test",p_customer_email:"test@example.com",p_items:[]},
+  record_service_order: {p_brief:{}},
+  record_order_download: {p_order_number:"test",p_email:"test@example.com"},
+  record_download: {p_order_item_id:crypto.randomUUID(),p_actor:crypto.randomUUID(),p_admin:false},
+  claim_guest_orders: {p_email:"test@example.com"},
+})) {
+  const { error } = await anon.rpc(name,args);
+  check("server-only " + name,error?.code === "42501",error?.code);
+}
 const passed = results.filter(Boolean).length;
 console.log(`\n${passed}/${results.length} RLS checks passed`);
 if (passed !== results.length) process.exit(1);

@@ -28,7 +28,7 @@ export default async function AdminLoginPage({
     <main className="flex min-h-screen items-center justify-center bg-surface-sunken px-5 py-16">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <Logo size="lg" className="justify-center" />
+          <Logo size="lg" className="mx-auto" />
           <h1 className="mt-6 font-display text-3xl font-semibold tracking-[-0.02em]">
             Studio dashboard
           </h1>

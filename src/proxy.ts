@@ -33,6 +33,34 @@ function isAdminPath(pathname: string) {
  * See docs/02-technical-architecture.md §2.2 and §2.3
  */
 export async function proxy(request: NextRequest) {
+  const nonce = btoa(crypto.randomUUID());
+  const origin = SUPABASE_URL ? new URL(SUPABASE_URL).origin : "";
+  const policy = [
+    "default-src 'self'",
+    "script-src 'self' 'nonce-" + nonce + "' https://challenges.cloudflare.com" +
+      (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob: https: " + origin,
+    "connect-src 'self' https://challenges.cloudflare.com " + origin,
+    "frame-src https://challenges.cloudflare.com",
+    "object-src 'none'", "base-uri 'none'", "frame-ancestors 'none'",
+    "form-action 'self' https://checkout.stripe.com",
+  ].join("; ");
+  request.headers.set("Content-Security-Policy", policy);
+  const response = await refreshSession(request);
+  response.headers.set("Content-Security-Policy", policy);
+  response.headers.set("X-Content-Type-Options", "nosniff");
+  response.headers.set("X-Frame-Options", "DENY");
+  response.headers.set("Referrer-Policy", "no-referrer");
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  response.headers.set("Strict-Transport-Security", "max-age=31536000");
+  if (/^\/(admin|api|order-confirmation|checkout)/.test(request.nextUrl.pathname)) {
+    response.headers.set("Cache-Control", "private, no-store");
+  }
+  return response;
+}
+
+async function refreshSession(request: NextRequest) {
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY) {
     return NextResponse.next({ request });
   }
@@ -68,7 +96,7 @@ export async function proxy(request: NextRequest) {
   const isAdminRoute = isAdminPath(request.nextUrl.pathname);
 
   if (isAdminRoute) {
-    const isAdmin = claims ? await isAdministrator(supabase, claims.sub) : false;
+    const isAdmin = claims ? await isAdministrator(supabase) : false;
 
     if (!isAdmin) {
       const url = request.nextUrl.clone();
@@ -83,15 +111,9 @@ export async function proxy(request: NextRequest) {
 
 async function isAdministrator(
   supabase: ReturnType<typeof createServerClient<Database>>,
-  userId: string,
 ): Promise<boolean> {
-  const { data } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", userId)
-    .maybeSingle();
-
-  return data?.role === "ADMIN";
+  const { data } = await supabase.rpc("is_admin");
+  return data === true;
 }
 
 export const config = {

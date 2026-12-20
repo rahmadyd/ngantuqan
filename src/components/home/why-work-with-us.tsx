@@ -1,5 +1,5 @@
 import { Container, Section, SectionHeading } from "@/components/layout/primitives";
-import { getDictionary } from "@/lib/i18n/server";
+import { homeCopy } from "@/lib/queries/home";
 
 /**
  * Four commitments.
@@ -9,27 +9,27 @@ import { getDictionary } from "@/lib/i18n/server";
  * without four borders competing for attention (R-14).
  */
 export async function WhyWorkWithUs() {
-  const t = await getDictionary();
+  const { text } = await homeCopy("why");
 
   return (
     <Section tone="sunken">
       <Container>
-        <SectionHeading index="06" eyebrow={t.why.eyebrow} title={t.why.title} />
+        <SectionHeading index="06" eyebrow={text.eyebrow} title={text.title} />
 
         <div className="mt-10 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-          {t.why.reasons.map((reason, index) => (
+          {[1, 2, 3, 4].map((number, index) => (
             <div
-              key={reason.title}
+              key={number}
               className="border-t border-border-strong pt-4"
             >
               <span className="font-display text-xs tabular-nums text-muted-foreground">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <h3 className="mt-3 font-display text-lg leading-snug font-medium tracking-[-0.02em]">
-                {reason.title}
+                {text["title" + number]}
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">
-                {reason.body}
+                {text["body" + number]}
               </p>
             </div>
           ))}

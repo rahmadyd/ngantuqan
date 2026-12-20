@@ -20,19 +20,19 @@ type ButtonSize = "sm" | "md" | "lg" | "icon";
  * Dark theme roles:
  * - primary: orange fill, black label. One per page.
  * - outline: transparent, white border, white label. Hover: white fill, black label.
- * - accent: orange fill, white label.
+ * - accent: orange fill, black label.
  * - ghost: white label, hover: surface bg.
  * - cream: for gradient bands. White border, transparent bg, white label.
- * - danger: red fill, white label.
+ * - danger: red fill, black label.
  * - link: orange text, underline on hover.
  */
 const variantClasses: Record<ButtonVariant, string> = {
   primary: "bg-accent text-on-accent hover:bg-accent/90 active:bg-accent/80",
-  accent: "bg-accent text-text hover:bg-accent/90 active:bg-accent/80",
+  accent: "bg-accent text-on-accent hover:bg-accent/90 active:bg-accent/80",
   cream: "border border-text bg-transparent text-text hover:bg-text/10 active:bg-text/20",
   outline: "border border-text bg-transparent text-text hover:bg-text hover:text-bg active:bg-text/80",
   ghost: "text-text hover:bg-surface active:bg-surface/80",
-  danger: "bg-danger text-text hover:bg-danger/90 active:bg-danger/80",
+  danger: "bg-danger text-black hover:bg-danger/90 active:bg-danger/80",
   link: "h-auto px-0 text-accent underline-offset-4 hover:underline",
 };
 

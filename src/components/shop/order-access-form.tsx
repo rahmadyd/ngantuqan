@@ -1,4 +1,5 @@
 "use client";
+import { Turnstile } from "@/components/turnstile";
 
 import { useActionState, useEffect, useRef } from "react";
 import { AlertCircle, Search } from "lucide-react";
@@ -61,6 +62,7 @@ export function OrderAccessForm({
   return (
     <form
       ref={formRef}
+      aria-label={t.orderAccess.title}
       action={formAction}
       className="rounded-xl border border-border bg-surface p-6 shadow-sm"
       noValidate
@@ -68,18 +70,14 @@ export function OrderAccessForm({
         submittedValues.current = getValues();
       }}
     >
-      <h2 className="font-display text-lg font-semibold">
-        {t.orderAccess.title}
-      </h2>
-      <p className="mt-1 text-sm text-muted">{t.orderAccess.body}</p>
-
+      <Turnstile action="order-lookup" key={isPending ? "pending" : "ready"} />
       {state.status === "error" && state.message ? (
         <Alert variant="danger" title="We could not find that order">
           {state.message}
         </Alert>
       ) : null}
 
-      <div className="mt-5 space-y-5">
+      <div className="space-y-5 not-first:mt-5">
         <div>
           <Label htmlFor="order_number">
             {t.orderAccess.orderNumber} <span aria-hidden="true">*</span>

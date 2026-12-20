@@ -1,5 +1,7 @@
 "use client";
 
+import { preparePreview } from "./prepare-preview";
+
 import { useState, useTransition } from "react";
 import Image from "next/image";
 import { ArrowDown, ArrowUp, ImagePlus, Loader2, Trash2 } from "lucide-react";
@@ -74,7 +76,7 @@ export function GalleryEditor({
 
     try {
       const body = new FormData();
-      body.append("file", file);
+      body.append("file", await preparePreview(file));
 
       const response = await fetch(
         "/api/admin/media/upload?bucket=public-media",

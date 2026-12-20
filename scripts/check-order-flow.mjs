@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-import { resetLocalLimits } from "./lib/helpers.mjs";
+import { loadEnv, resetLocalLimits } from "./lib/helpers.mjs";
 import { createClient } from "@supabase/supabase-js";
 
 /**
@@ -9,11 +9,7 @@ import { createClient } from "@supabase/supabase-js";
  * then checks the database, the private attachment, and the admin view.
  */
 
-const BASE = process.env.BASE_URL ?? "http://localhost:3136";
-const SUPAABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
-const SERVICE_KEY =
-  process.env.SUPABASE_SECRET_KEY ?? process.env.SUPABASE_SERVICE_ROLE_KEY;
+const { BASE_URL: BASE, NEXT_PUBLIC_SUPABASE_URL: SUPABASE_URL, SUPABASE_SECRET_KEY: SERVICE_KEY } = loadEnv();
 if (!SERVICE_KEY) {
   throw new Error("Missing SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY");
 }
@@ -29,7 +25,7 @@ function check(name, passed, detail = "") {
   console.log(`${passed ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
 }
 
-const db = createClient(SUPAABASE_URL, SERVICE_KEY, {
+const db = createClient(SUPABASE_URL, SERVICE_KEY, {
   auth: { persistSession: false },
 });
 
@@ -144,7 +140,8 @@ await page.fill("#design_references", "https://example.com/reference");
 await page.fill("#preferred_colors", "Warm neutrals, one deep green.");
 await page.fill("#requested_deliverables", "Print-ready packaging files.");
 await page.fill("#budget", "15000000");
-await page.fill("#deadline", "2026-12-01");
+const deadline = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
+await page.fill("#deadline", deadline);
 
 await page.setInputFiles("#reference_file", {
   name: "brief-reference.png",
@@ -195,7 +192,7 @@ check(
 );
 check("brief keeps the deliverables the client asked for", order?.requested_deliverables === "Print-ready packaging files.");
 check("brief keeps the budget", Number(order?.budget) === 15000000);
-check("brief keeps the deadline", order?.deadline === "2026-12-01");
+check("brief keeps the deadline", order?.deadline === deadline);
 check("brief links the service", order?.service_id === service.id);
 check(
   "brief links the package",

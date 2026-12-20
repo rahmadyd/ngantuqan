@@ -12,27 +12,13 @@
  * Run with:  node scripts/check-stripe.mjs
  */
 import { createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { createClient } from "@supabase/supabase-js";
 
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-function loadEnv() {
-  const raw = readFileSync(join(root, ".env.local"), "utf8");
-  const env = {};
-  for (const rawLine of raw.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (match) env[match[1]] = match[2].trim();
-  }
-  return env;
-}
+import { loadEnv } from "./lib/helpers.mjs";
 
 const env = loadEnv();
 
-const BASE = process.env.BASE_URL ?? "http://127.0.0.1:8787";
+const BASE = env.BASE_URL;
 const WEBHOOK_SECRET = env.STRIPE_WEBHOOK_SECRET ?? "";
 const STAMP = Date.now().toString(36).toUpperCase();
 
@@ -63,6 +49,8 @@ function stripeEvent(orderNumber, paid = true) {
       object: {
         id: `cs_test_${STAMP}`,
         object: "checkout.session",
+        amount_total: 9900000,
+        currency: "idr",
         payment_status: paid ? "paid" : "unpaid",
         payment_intent: `pi_test_${STAMP}`,
         client_reference_id: orderNumber,
@@ -124,6 +112,20 @@ check(
 
 const body = stripeEvent(order.order_number);
 
+async function deliver(payload) {
+  return fetch(BASE + "/api/webhooks/payment/stripe", {
+    method: "POST", body: payload,
+    headers: { "Content-Type": "application/json", "stripe-signature": sign(payload, WEBHOOK_SECRET) },
+  });
+}
+for (const mismatch of [{ amount_total: 1 }, { currency: "usd" }]) {
+  const event = JSON.parse(body);
+  Object.assign(event.data.object, mismatch);
+  const rejected = await deliver(JSON.stringify(event));
+  const { data } = await db.from("digital_orders").select("payment_status").eq("id", order.id).single();
+  check("stripe: mismatch rejected " + Object.keys(mismatch)[0], !rejected.ok && data?.payment_status === "PENDING");
+}
+
 const signed = await fetch(`${BASE}/api/webhooks/payment/stripe`, {
   method: "POST",
   headers: {
@@ -152,6 +154,7 @@ check(
   String(afterCallback?.transaction_reference),
 );
 
+check("stripe: retry acknowledged", (await deliver(body)).ok);
 const { data: logs } = await db
   .from("activity_logs")
   .select("action, entity_type, metadata")
@@ -160,7 +163,7 @@ const { data: logs } = await db
 
 check(
   "stripe: the payment is audited",
-  (logs ?? []).some((row) => row.action === "payment_confirmed"),
+  logs?.length === 1 && (logs ?? []).some((row) => row.action === "payment_confirmed"),
   JSON.stringify(logs),
 );
 
@@ -187,6 +190,10 @@ check("stripe: an old callback is refused", stale.status === 400, `HTTP ${stale.
 /* Cleanup                                                             */
 /* ------------------------------------------------------------------ */
 
+await db.from("digital_orders").update({payment_status:"REFUNDED"}).eq("id", order.id);
+await deliver(body);
+const refund = await db.from("digital_orders").select("payment_status").eq("id", order.id).single();
+check("stripe: callback cannot restore a refund", refund.data?.payment_status === "REFUNDED");
 await db.from("activity_logs").delete().eq("entity_type", "digital_order").eq("entity_id", order.id);
 await db.from("digital_orders").delete().eq("id", order.id);
 

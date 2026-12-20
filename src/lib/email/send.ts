@@ -25,7 +25,7 @@ export interface DeliveryResult {
 }
 
 function isConfigured() {
-  return Boolean(process.env.RESEND_API_KEY);
+  return Boolean((process.env.RESEND_API_KEY || process.env.RESEND_API_KEY_SECRET));
 }
 
 /** Branded HTML shell shared by every transactional email. */
@@ -111,7 +111,7 @@ async function deliver({
   }
 
   try {
-    const resend = new Resend(process.env.RESEND_API_KEY!);
+    const resend = new Resend((process.env.RESEND_API_KEY || process.env.RESEND_API_KEY_SECRET)!);
     const { error } = await resend.emails.send({
       from: FROM,
       to,
@@ -179,6 +179,9 @@ export async function sendInquiryNotification(
 
   const typeLabels: Record<string, string> = {
     GENERAL: "General inquiry",
+    ILLUSTRATION: "Illustration project",
+    LOGO: "Logo design",
+    CUSTOM: "Custom project",
     DESIGN_SERVICE: "Design service",
     COLLABORATION: "Collaboration",
     PARTNERSHIP: "Partnership",

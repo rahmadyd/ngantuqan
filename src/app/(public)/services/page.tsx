@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Container, Eyebrow } from "@/components/layout/primitives";
+import { Container, ContourMark, Eyebrow } from "@/components/layout/primitives";
 import { ServiceCard } from "@/components/services/service-card";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { PageUnavailable } from "@/components/public/page-unavailable";
@@ -27,7 +27,8 @@ export default async function ServicesPage() {
 
   return (
     <>
-      <section className="border-b border-border bg-surface-sunken py-16 md:py-20">
+      <section className="relative border-b border-border bg-surface-sunken py-16 md:py-20">
+        <ContourMark cropped />
         <Container>
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -48,6 +49,7 @@ export default async function ServicesPage() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-12">
             {services.map((service, index) => (
               <ServiceCard
+                headingAs="h2"
                 key={service.id}
                 service={service}
                 className={index < 3 ? "lg:col-span-4" : "lg:col-span-6"}

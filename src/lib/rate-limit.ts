@@ -17,12 +17,10 @@ import { fill } from "@/lib/i18n/format";
  * The identifier is a hash of the client IP — the raw address never reaches
  * the database.
  *
- * The limiter fails open. If the database cannot be reached the request is
- * allowed through and the failure is logged: a broken limiter must not stop a
- * real customer from reaching the studio.
  */
 
 export type RateLimitBucket =
+  | "admin-login"
   | "contact"
   | "order-brief"
   | "checkout"
@@ -46,6 +44,7 @@ const ALLOWED: RateLimitResult = {
 
 /** The dictionary key each bucket's message lives under. */
 const BUCKET_KEYS: Record<RateLimitBucket, keyof Dictionary["rateLimit"]> = {
+  "admin-login": "contact",
   contact: "contact",
   "order-brief": "orderBrief",
   checkout: "checkout",
@@ -65,14 +64,7 @@ function windowSeconds() {
   return Math.floor(value);
 }
 
-function secret() {
-  return (
-    process.env.RATE_LIMIT_SECRET ??
-    process.env.ORDER_ACCESS_SECRET ??
-    process.env.SUPABASE_SECRET_KEY ??
-    "ngantuqan-local-development"
-  );
-}
+const blocked = { allowed: false, remaining: 0, retryAfterSeconds: 60 };
 
 /**
  * The client identity for this request.
@@ -80,11 +72,10 @@ function secret() {
  * The hosting platform sets one of these headers, and the order puts the
  * platform-controlled header first so a client cannot spoof its own address.
  */
-async function identifier() {
+async function identifier(secret: string) {
   const requestHeaders = await headers();
 
   const forwarded =
-    requestHeaders.get("x-vercel-forwarded-for") ??
     requestHeaders.get("cf-connecting-ip") ??
     requestHeaders.get("x-real-ip") ??
     requestHeaders.get("x-forwarded-for") ??
@@ -92,7 +83,7 @@ async function identifier() {
 
   const address = forwarded.split(",")[0]?.trim() || "unknown";
 
-  return createHmac("sha256", secret()).update(address).digest("hex");
+  return createHmac("sha256", secret).update(address).digest("hex");
 }
 
 /** Counts one request against a bucket and reports whether it is allowed. */
@@ -101,38 +92,35 @@ export async function checkRateLimit(
 ): Promise<RateLimitResult> {
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL) return ALLOWED;
 
-  let admin;
+  const key = process.env.RATE_LIMIT_SECRET;
+  if (!key || key.length < 32 || key === process.env.ORDER_ACCESS_SECRET) return blocked;
   try {
-    admin = createAdminClient();
+    const { data, error } = await createAdminClient().rpc("check_rate_limit", {
+      p_bucket: bucket,
+      p_identifier: await identifier(key),
+      p_max_requests: bucket === "admin-login" ? 10 : maxRequests(),
+      p_window_seconds: windowSeconds(),
+    });
+
+    if (error || !data?.length) {
+      console.error("[rate-limit] check failed:", error?.message);
+      return blocked;
+    }
+
+    const row = data[0] as {
+      allowed: boolean;
+      remaining: number;
+      retry_after_seconds: number;
+    };
+
+    return {
+      allowed: Boolean(row.allowed),
+      remaining: Number(row.remaining ?? 0),
+      retryAfterSeconds: Number(row.retry_after_seconds ?? 0),
+    };
   } catch {
-    // No service key — the site runs without a database, so there is nothing
-    // to count against.
-    return ALLOWED;
+    return blocked;
   }
-
-  const { data, error } = await admin.rpc("check_rate_limit", {
-    p_bucket: bucket,
-    p_identifier: await identifier(),
-    p_max_requests: maxRequests(),
-    p_window_seconds: windowSeconds(),
-  });
-
-  if (error || !data?.length) {
-    console.error("[rate-limit] check failed:", error?.message);
-    return ALLOWED;
-  }
-
-  const row = data[0] as {
-    allowed: boolean;
-    remaining: number;
-    retry_after_seconds: number;
-  };
-
-  return {
-    allowed: Boolean(row.allowed),
-    remaining: Number(row.remaining ?? 0),
-    retryAfterSeconds: Number(row.retry_after_seconds ?? 0),
-  };
 }
 
 /** A friendly, non-technical message for a throttled request. */

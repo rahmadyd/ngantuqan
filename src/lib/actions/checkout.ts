@@ -1,5 +1,7 @@
 "use server";
+import { verifyChallenge } from "@/lib/turnstile";
 
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
@@ -14,8 +16,8 @@ import {
   orderAccessSchema,
 } from "@/lib/validations/checkout";
 import {
-  createOrderAccessToken,
-  verifyOrderAccessToken,
+  saveOrderAccess,
+  readOrderAccess,
 } from "@/lib/orders/access";
 import { checkRateLimit, rateLimitMessage } from "@/lib/rate-limit";
 import {
@@ -67,7 +69,7 @@ export async function submitCheckout(
 ): Promise<CheckoutState> {
   const t = await getDictionary();
 
-  if (!isSupabaseConfigured) {
+  if (!isSupabaseConfigured || (process.env.ORDER_ACCESS_SECRET?.length ?? 0) < 32) {
     return {
       status: "error",
       message: t.actions.checkoutNoDatabase,
@@ -77,7 +79,7 @@ export async function submitCheckout(
 
   const limit = await checkRateLimit("checkout");
 
-  if (!limit.allowed) {
+  if (!limit.allowed || !(await verifyChallenge(formData, "checkout"))) {
     return {
       status: "error",
       message: rateLimitMessage("checkout", limit, t),
@@ -124,7 +126,9 @@ export async function submitCheckout(
   const supabase = await createClient();
   const provider = getPaymentProvider();
 
-  const { data, error } = await supabase.rpc("record_purchase", {
+  const { data: claims } = await supabase.auth.getClaims();
+  const { data, error } = await createAdminClient().rpc("record_purchase", {
+    p_customer_id: claims?.claims?.sub,
     p_customer_name: input.customer_name,
     p_customer_email: input.customer_email,
     p_items: items.data.map((item) => ({
@@ -146,45 +150,36 @@ export async function submitCheckout(
     };
   }
 
-  // The studio is told, and the customer is told their files are waiting.
-  try {
-    const { sendDigitalOrderNotification } = await import("@/lib/email/send");
+  after(async () => {
+    try {
+      const { data: order, error } = await createAdminClient()
+        .from("digital_orders")
+        .select("customer_name, customer_email, total_amount, digital_order_items(product_title, unit_price, quantity)")
+        .eq("order_number", orderNumber)
+        .single();
 
-    const { data: products } = await supabase
-      .from("products")
-      .select("id, title, price, discount_price")
-      .in(
-        "id",
-        items.data.map((item) => item.product_id),
-      );
+      if (error || !order?.digital_order_items.length) {
+        throw new Error(error?.message ?? "Order has no items");
+      }
 
-    const lines = items.data.map((item) => {
-      const product = (products ?? []).find(
-        (entry) => entry.id === item.product_id,
-      );
-      const unitPrice = Number(
-        product?.discount_price ?? product?.price ?? 0,
-      );
+      const { sendDigitalOrderNotification } = await import("@/lib/email/send");
+      await sendDigitalOrderNotification({
+        orderNumber,
+        customerName: order.customer_name,
+        customerEmail: order.customer_email,
+        total: Number(order.total_amount),
+        items: order.digital_order_items.map((item) => ({
+          title: item.product_title,
+          quantity: item.quantity,
+          unitPrice: Number(item.unit_price),
+        })),
+      });
+    } catch (emailError) {
+      console.error("[checkout] notification failed:", orderNumber, emailError);
+    }
+  });
 
-      return {
-        title: product?.title ?? "Digital product",
-        quantity: item.quantity,
-        unitPrice,
-      };
-    });
-
-    await sendDigitalOrderNotification({
-      orderNumber,
-      customerName: input.customer_name,
-      customerEmail: input.customer_email,
-      items: lines,
-      total,
-    });
-  } catch (emailError) {
-    console.error("[checkout] notification failed:", emailError);
-  }
-
-  const token = createOrderAccessToken(orderNumber, input.customer_email);
+  await saveOrderAccess(orderNumber, input.customer_email);
 
   // The provider prepares the payment. A hosted provider sends the customer
   // to its own page; the manual provider has nowhere to send them, and the
@@ -205,8 +200,7 @@ export async function submitCheckout(
 
     checkoutUrl = session.checkoutUrl;
   } catch (paymentError) {
-    // The order exists, so the customer can still pay it by hand. A provider
-    // that fails here is logged rather than swallowed.
+    // The confirmation page can request another link for the same order.
     console.error("[checkout] the payment could not be prepared:", paymentError);
   }
 
@@ -217,7 +211,7 @@ export async function submitCheckout(
   }
 
   redirect(
-    `/order-confirmation/${encodeURIComponent(orderNumber)}?token=${encodeURIComponent(token)}`,
+    `/order-confirmation/${encodeURIComponent(orderNumber)}`,
   );
 }
 
@@ -237,17 +231,21 @@ export async function startHostedPayment(
 ): Promise<HostedPaymentState> {
   const t = await getDictionary();
   const orderNumber = text(formData, "order_number");
-  const email = text(formData, "email");
-  const provider = text(formData, "provider");
+  const access = orderNumber && await readOrderAccess(orderNumber);
 
-  if (!orderNumber || !email) {
+  if (!orderNumber || !access) {
     return {
       status: "error",
       message: t.actions.orderNotFound,
     };
   }
 
-  const url = await createPaymentLink(orderNumber, email, provider);
+  const limit = await checkRateLimit("checkout");
+  if (!limit.allowed) return { status: "error", message: rateLimitMessage("checkout", limit, t) };
+  const url = await createPaymentLink(orderNumber, access.email).catch((error) => {
+    console.error("[checkout] payment retry failed:", error);
+    return null;
+  });
 
   if (!url) {
     return {
@@ -273,7 +271,7 @@ export async function verifyOrderAccess(
   // reaches the database.
   const limit = await checkRateLimit("order-lookup");
 
-  if (!limit.allowed) {
+  if (!limit.allowed || !(await verifyChallenge(formData, "order-lookup"))) {
     return {
       status: "error",
       message: rateLimitMessage("order-lookup", limit, t),
@@ -296,15 +294,13 @@ export async function verifyOrderAccess(
 
   const input = parsed.data;
   const admin = createAdminClient();
-  // The pair is checked in the database, not in the browser.
   const { data: order } = await admin
     .from("digital_orders")
     .select("id, order_number, customer_email")
     .eq("order_number", input.order_number)
-    .ilike("customer_email", input.email)
     .maybeSingle();
 
-  if (!order) {
+  if (!order || order.customer_email.toLowerCase() !== input.email.toLowerCase()) {
     return {
       status: "error",
       message: t.actions.orderPairNotFound,
@@ -312,10 +308,10 @@ export async function verifyOrderAccess(
     };
   }
 
-  const token = createOrderAccessToken(order.order_number, input.email);
+  await saveOrderAccess(order.order_number, input.email);
 
   redirect(
-    `/order-confirmation/${encodeURIComponent(order.order_number)}?token=${encodeURIComponent(token)}`,
+    `/order-confirmation/${encodeURIComponent(order.order_number)}`,
   );
 }
 
@@ -343,7 +339,7 @@ export async function requestDownload(
   const parsed = downloadRequestSchema.safeParse({
     order_number: text(formData, "order_number"),
     email: text(formData, "email"),
-    token: text(formData, "token"),
+
   });
 
   if (!parsed.success) {
@@ -358,7 +354,7 @@ export async function requestDownload(
 
   // The token says the order number and the email were checked once. It is
   // re-checked here — against the same pair the database is about to verify.
-  const payload = verifyOrderAccessToken(input.token, input.order_number);
+  const payload = await readOrderAccess(input.order_number);
 
   if (!payload || payload.email.toLowerCase() !== input.email.toLowerCase()) {
     return {
@@ -402,9 +398,12 @@ export async function requestDownload(
     }),
   );
 
+  if (!signed.length || signed.some(file => !file.url)) {
+    return { status: "error", message: t.actions.downloadUnavailable, files: [] };
+  }
   return {
     status: "success",
     message: "",
-    files: signed.filter((file) => Boolean(file.url)),
+    files: signed,
   };
 }

@@ -1,4 +1,5 @@
 "use server";
+import { verifyChallenge } from "@/lib/turnstile";
 
 import { redirect } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -58,7 +59,7 @@ export async function submitOrderBrief(
   // is real but too frequent is refused without storing anything.
   const limit = await checkRateLimit("order-brief");
 
-  if (!limit.allowed) {
+  if (!limit.allowed || !(await verifyChallenge(formData, "order-brief"))) {
     return {
       status: "error",
       message: rateLimitMessage("order-brief", limit, t),
@@ -140,7 +141,7 @@ export async function submitOrderBrief(
 
   const session = await getSession();
 
-  const { data: created, error } = await supabase.rpc("record_service_order", {
+  const { data: created, error } = await createAdminClient().rpc("record_service_order", {
     p_brief: {
       customer_id: session?.userId ?? "",
       customer_name: input.customer_name,
@@ -240,8 +241,7 @@ async function storeReferenceFile(formData: FormData, orderId: string) {
       return;
     }
 
-    const supabase = await createClient();
-    const { error: insertError } = await supabase.from("order_attachments").insert({
+    const { error: insertError } = await admin.from("order_attachments").insert({
       order_id: orderId,
       file_path: path,
       file_name: entry.name,
@@ -250,6 +250,7 @@ async function storeReferenceFile(formData: FormData, orderId: string) {
     });
 
     if (insertError) {
+      await admin.storage.from("private-attachments").remove([path]);
       console.error("[order] attachment row failed:", insertError.message);
     }
   } catch (error) {

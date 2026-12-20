@@ -10,24 +10,9 @@
  * Needs the dev server (npm run dev) and the local Supabase stack.
  */
 import { createHmac } from "node:crypto";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { loadEnv } from "./lib/helpers.mjs";
 import { createClient } from "@supabase/supabase-js";
 import { chromium } from "playwright";
-
-const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-
-function loadEnv() {
-  const raw = readFileSync(join(root, ".env.local"), "utf8");
-  const env = {};
-  for (const rawLine of raw.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    const match = line.match(/^([A-Z0-9_]+)=(.*)$/);
-    if (match) env[match[1]] = match[2].trim();
-  }
-  return env;
-}
 
 const env = loadEnv();
 
@@ -76,7 +61,7 @@ const identifier = `selftest-${STAMP}`;
 const candidateAddresses = [TEST_IP, "127.0.0.1", "::1", "::ffff:127.0.0.1"];
 
 const secret =
-  env.RATE_LIMIT_SECRET ?? env.ORDER_ACCESS_SECRET ?? env.SUPABASE_SECRET_KEY;
+  env.RATE_LIMIT_SECRET;
 
 const expectedIdentifiers = candidateAddresses.map((address) =>
   createHmac("sha256", secret).update(address).digest("hex"),

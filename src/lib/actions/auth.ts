@@ -1,6 +1,8 @@
 ﻿"use server";
+import { verifyChallenge } from "@/lib/turnstile";
 
 import { createServerClient } from "@supabase/ssr";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -44,6 +46,19 @@ export async function signIn(
   _prev: LoginState,
   formData: FormData,
 ): Promise<LoginState> {
+  const limit = await checkRateLimit("admin-login");
+  if (!limit.allowed || (!formData.has("code") && !(await verifyChallenge(formData, "admin-login")))) return { status: "error", message: "Please wait before trying again.", fieldErrors: {} };
+  if (formData.has("code")) {
+    const supabase = await createCookieClient();
+    const code = String(formData.get("code"));
+    const { data } = await supabase.auth.mfa.listFactors();
+    for (const factor of data?.totp ?? []) {
+      if (!/^[0-9]{6}$/.test(code)) break;
+      const { error } = await supabase.auth.mfa.challengeAndVerify({ factorId: factor.id, code });
+      if (!error && (await supabase.rpc("is_admin")).data) redirect("/admin");
+    }
+    return { status: "challenge", message: "Enter a current code from your authenticator.", fieldErrors: {} };
+  }
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
     password: formData.get("password"),
@@ -110,6 +125,9 @@ export async function signIn(
     };
   }
 
+  if (!(await supabase.rpc("is_admin")).data) {
+    return { status: "challenge", message: "", fieldErrors: {} };
+  }
   redirect("/admin");
 }
 

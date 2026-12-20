@@ -1,4 +1,5 @@
 "use client";
+import { Turnstile } from "@/components/turnstile";
 
 import { useActionState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -35,8 +36,20 @@ export function AdminLoginForm({ forbidden }: { forbidden?: boolean }) {
     defaultValues: { email: "", password: "" },
   });
 
+  if (state.status === "challenge") {
+    return (
+      <form action={formAction} className="space-y-5">
+        <Label htmlFor="code">Authenticator code</Label>
+        <Input id="code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" required />
+        {state.message && <Alert variant="danger">{state.message}</Alert>}
+        <Button type="submit" size="lg" disabled={isPending} className="w-full">Verify code</Button>
+      </form>
+    );
+  }
+
   return (
     <form action={formAction} className="space-y-5" noValidate>
+      <Turnstile action="admin-login" key={isPending ? "pending" : "ready"} />
       {forbidden ? (
         <Alert variant="warning" title="Administrator access required">
           That account is signed in, but it does not have the administrator

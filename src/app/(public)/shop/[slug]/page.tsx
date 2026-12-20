@@ -88,7 +88,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replaceAll("<", "\\u003c") }}
       />
 
       <article>
@@ -172,15 +172,15 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
                 <dl className="mt-10 space-y-4 border-t border-border pt-8">
                   {includes.map((item) => (
-                    <div key={item.label} className="flex items-start gap-3">
-                      <item.icon
-                        aria-hidden="true"
-                        className="mt-0.5 size-4 shrink-0 text-primary"
-                      />
-                      <div>
-                        <dt className="eyebrow">{item.label}</dt>
-                        <dd className="mt-1 text-sm text-text">{item.value}</dd>
-                      </div>
+                    <div key={item.label} className="relative pl-7">
+                      <dt className="eyebrow">
+                        <item.icon
+                          aria-hidden="true"
+                          className="absolute top-0.5 left-0 size-4 shrink-0 text-primary"
+                        />
+                        {item.label}
+                      </dt>
+                      <dd className="mt-1 text-sm text-text">{item.value}</dd>
                     </div>
                   ))}
                 </dl>

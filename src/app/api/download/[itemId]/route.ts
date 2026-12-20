@@ -27,6 +27,9 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ itemId: string }> },
 ) {
+  if (request.headers.get("sec-fetch-site") === "cross-site") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
   const { itemId } = await params;
 
   const parsed = paramsSchema.safeParse({ itemId });
@@ -52,11 +55,13 @@ export async function POST(
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("record_download", {
     p_order_item_id: parsed.data.itemId,
+    p_actor: session.userId,
+    p_admin: session.role === "ADMIN",
   });
 
   if (error) {
     const status = error.message.includes("Payment not confirmed") ? 402 : 403;
-    return NextResponse.json({ error: error.message }, { status });
+    return NextResponse.json({ error: "Download unavailable" }, { status });
   }
 
   if (!data || data.length === 0) {
@@ -80,5 +85,8 @@ export async function POST(
     }),
   );
 
-  return NextResponse.json({ files: signed });
+  if (signed.some(file => !file.url)) {
+    return NextResponse.json({ error: "Download unavailable" }, { status: 503 });
+  }
+  return NextResponse.json({ files: signed }, { headers: { "Cache-Control": "private, no-store" } });
 }

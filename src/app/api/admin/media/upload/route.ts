@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { MAX_PREVIEW_BYTES, MAX_PRODUCT_BYTES } from "@/lib/media-budget";
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getSessionRole } from "@/lib/supabase/server";
@@ -14,9 +15,6 @@ import { getSessionRole } from "@/lib/supabase/server";
  * `private-products` and are only ever served through short-lived signed URLs.
  */
 
-const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
-const MAX_FILE_BYTES = 500 * 1024 * 1024; // 500 MB
-
 const IMAGE_MIME = [
   "image/jpeg",
   "image/png",
@@ -27,9 +25,9 @@ const IMAGE_MIME = [
 ];
 
 const BUCKETS = {
-  "public-media": { maxBytes: MAX_IMAGE_BYTES, mimeTypes: IMAGE_MIME },
+  "public-media": { maxBytes: MAX_PREVIEW_BYTES, mimeTypes: IMAGE_MIME },
   "private-products": {
-    maxBytes: MAX_FILE_BYTES,
+    maxBytes: MAX_PRODUCT_BYTES,
     mimeTypes: null,
   },
 } as const;
@@ -109,6 +107,7 @@ export async function POST(request: NextRequest) {
   const { error } = await admin.storage
     .from(bucket)
     .upload(path, file, {
+      cacheControl: bucket === "public-media" ? "604800" : "0",
       contentType: file.type || "application/octet-stream",
       upsert: false,
     });

@@ -63,13 +63,8 @@ export async function getSessionRole(): Promise<
 
   if (error || !data?.claims?.sub) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", data.claims.sub)
-    .maybeSingle();
-
-  const role = profile?.role === "ADMIN" ? "ADMIN" : "CUSTOMER";
+  const { data: admin } = await supabase.rpc("is_admin");
+  const role = admin === true ? "ADMIN" : "CUSTOMER";
 
   return { userId: data.claims.sub, role };
 }

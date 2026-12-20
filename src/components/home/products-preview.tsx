@@ -3,26 +3,26 @@ import { Container, Section, SectionHeading } from "@/components/layout/primitiv
 import { ProductCard } from "@/components/shop/product-card";
 import { ButtonLink } from "@/components/ui/button-link";
 import { EmptyState } from "@/components/ui/feedback";
-import { getDictionary } from "@/lib/i18n/server";
+import { homeCopy } from "@/lib/queries/home";
 import type { Product } from "@/types/models";
 
 export async function ProductsPreview({ products }: { products: Product[] }) {
-  const t = await getDictionary();
+  const { text, links } = await homeCopy("products");
 
   return (
     <Section tone="sunken">
       <Container>
         <SectionHeading
           index="05"
-          eyebrow={t.products.eyebrow}
-          title={t.products.title}
-          lede={t.products.lede}
+          eyebrow={text.eyebrow}
+          title={text.title}
+          lede={text.lede}
           action={
             <Link
-              href="/shop"
+              href={links.button}
               className="group inline-flex min-h-11 items-center gap-2 font-label text-sm font-medium text-text transition-colors hover:text-text"
             >
-              {t.products.button}
+              {text.button}
               <span
                 aria-hidden="true"
                 className="h-0.5 w-6 bg-text transition-[width] duration-150 ease-out group-hover:w-10"
@@ -45,11 +45,11 @@ export async function ProductsPreview({ products }: { products: Product[] }) {
         ) : (
           <EmptyState
             className="mt-10"
-            title={t.products.emptyTitle}
-            description={t.products.emptyDescription}
+            title={text.emptyTitle}
+            description={text.emptyDescription}
             action={
-              <ButtonLink href="/shop" variant="outline">
-                {t.products.button}
+              <ButtonLink href={links.button} variant="outline">
+                {text.button}
               </ButtonLink>
             }
           />

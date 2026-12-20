@@ -1,31 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* ==========================================================================
-   ngantuqan: design tokens (Dark Theme) — Senior Review Fix
-
-   PROBLEMS FIXED:
-   1. Pure black (#000000) causes eye strain and makes shadows/depth impossible
-   2. White text (#F9F9F9) on pure black vibrates (halation)
-   3. Muted text (#A7A7A7) at 5.7:1 barely passes WCAG AA; subtle (#646464) fails at 2.8:1
-   4. Surface (#111111) indistinguishable from background
-   6. Border (#333333) too strong for "hairline" — creates visual noise
-   7. Gradient beige end (#D9C3AB) clashes on black
-   8. Card affordance rule too bright (white)
-   9. Focus ring orange on black fails WCAG for non-text (3:1 needed, got ~2.5:1)
-
-   NEW SYSTEM:
-   - Background: near-black with subtle warmth (#0A0A0A) — allows depth
-   - Surface: elevated step (#161616) — clearly distinct from bg
-   - Border: subtle (#2A2A2A) — true hairline
-   - Text: off-white (#E8E8E8) — reduces halation, keeps 12:1 contrast
-   - Muted: warm gray (#9CA3AF) — 7.5:1, comfortably AA
-   - Subtle: (#6B7280) — 4.6:1, AA for large text only
-   - Accent: warmed orange (#E85D04) — 6.2:1 on bg, 5.8:1 on surface
-   - On-accent: black (#000000) — 8.5:1 on accent
-   - Gradient: black → deep red → warm orange → soft cream (no beige clash)
-   ========================================================================== */
-
 :root {
   color-scheme: dark;
 
@@ -37,20 +12,20 @@
   --border-strong: #5F5F5F;  /* structural: cards, inputs, active states */
 
   /* Text hierarchy — WCAG AA compliant */
-  --text: #E8E8E8;         /* primary: 12.1:1 on bg, 10.2:1 on surface */
-  --text-muted: #9CA3AF;   /* secondary: 7.5:1 on bg, 6.3:1 on surface */
-  --text-subtle: #6B7280;  /* decorative only: 4.6:1 on bg → large text only */
+  --text: #E8E8E8;
+  --text-muted: #9CA3AF;
+  --text-subtle: #6B7280;
 
   /* Accent: warmed orange — better contrast on dark */
-  --accent: #E85D04;       /* 6.2:1 on bg, 5.8:1 on surface, 8.5:1 on white */
-  --accent-hover: #D45303; /* 5.7:1 on bg */
+  --accent: #E85D04;
+  --accent-hover: #D45303;
   --accent-active: #C04A03;
-  --on-accent: #000000;    /* 8.5:1 on accent */
+  --on-accent: #000000;
 
   /* Gradient — no beige clash, stays in warm family */
   --gradient: linear-gradient(135deg, #0A0A0A 0%, #4A0E02 35%, #E85D04 65%, #FEF3E7 100%);
 
-  /* Focus — orange on dark passes 3:1 for non-text indicator */
+
   --focus-ring: var(--accent);
 
   /* Radius */
@@ -70,8 +45,8 @@
   /* Status — tuned for dark surfaces */
   --success: #34D399;      --success-surface: #064E3B;
   --warning: #FBBF24;      --warning-surface: #78350F;
-  --danger: #F87171;       --danger-surface: #7F1D1D;
-  --info: #60A5FA;         --info-surface: #1E3A5F;
+  --danger: #F87171;       --danger-surface: #521A1A;
+  --info: #60A5FA;         --info-surface: #142F4F;
 
   /* Legacy aliases → map to new tokens */
   --background: var(--bg);
@@ -92,6 +67,7 @@
 @theme inline {
   --color-background: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
   --color-surface-sunken: var(--surface);
   --color-surface-tint: var(--surface);
   --color-surface-warm: var(--surface);
@@ -121,6 +97,7 @@
   --color-danger: var(--danger);
   --color-danger-surface: var(--danger-surface);
   --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
 
   --font-display: var(--font-space-grotesk);
   --font-body: var(--font-dm-sans);
@@ -212,6 +189,71 @@
 }
 
 @layer components {
+  .hero-contours {
+    position: absolute;
+    pointer-events: none;
+    color: var(--accent);
+    width: 3rem;
+    aspect-ratio: 1;
+    right: 1.25rem;
+    top: 2rem;
+  }
+
+  :is(.hero-contours, .intro-contours) > span {
+    position: absolute;
+    inset: 6% 30%;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+  }
+
+  .intro-contours {
+    position: absolute;
+    pointer-events: none;
+    overflow: hidden;
+    top: 0;
+    right: max(1.25rem, (100% - 74.5rem) / 2);
+    width: clamp(5rem, 14vw, 10rem);
+    aspect-ratio: 2;
+    color: var(--accent);
+    opacity: 0.78;
+  }
+
+  .intro-contours > span {
+    inset: -88% 30% 12%;
+  }
+
+  @media (width < 64rem) {
+    :is(.hero-contours, .intro-contours) > span:nth-child(even) { display: none; }
+  }
+
+  @media (min-width: 48rem) {
+    .hero-contours { right: 2.5rem; top: 3rem; }
+    .intro-contours { right: max(2.5rem, (100% - 74.5rem) / 2); }
+  }
+
+  @media (min-width: 64rem) {
+    .hero-contours {
+      width: clamp(12rem, calc(100% - 50rem), 23rem);
+      right: 5%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .hero-contours > span { border-width: 1.5px; }
+  }
+
+  .admin-table {
+    scrollbar-color: var(--border-strong) var(--surface);
+    background-image:
+      linear-gradient(to right, var(--surface) 40%, transparent),
+      linear-gradient(to left, var(--surface) 40%, transparent),
+      linear-gradient(to right, rgb(0 0 0 / 42%), transparent),
+      linear-gradient(to left, rgb(0 0 0 / 42%), transparent);
+    background-position: left, right, left, right;
+    background-size: 2.5rem 100%, 2.5rem 100%, 1rem 100%, 1rem 100%;
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
+  }
+
   /* Section label (numbered rail) */
   .label {
     display: inline-flex;
@@ -233,12 +275,23 @@
   }
 
   .label-rule {
+    position: relative;
     display: inline-block;
     width: 1.5rem;
     height: 2px;
     background-color: var(--accent);
     flex: none;
     transition: width 150ms ease-out;
+  }
+
+  .label-rule::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -2px;
+    width: 2px;
+    height: 6px;
+    background: inherit;
   }
 
   /* Eyebrow (hero & closing band) */
@@ -263,7 +316,8 @@
   .eyebrow-rule::before {
     content: "";
     width: 1.5rem;
-    height: 2px;
+    height: 6px;
+    clip-path: polygon(0 2px, 22px 2px, 22px 0, 100% 0, 100% 100%, 22px 100%, 22px 4px, 0 4px);
     border-radius: 0;
     background-color: var(--accent);
     flex: none;
@@ -439,6 +493,14 @@
   .card-affordance:hover::after {
     width: 2.5rem;
     background-color: var(--text);
+  }
+}
+
+@media (width < 48rem) {
+  input:is([type="text"], [type="search"], [type="email"], [type="password"], [type="url"], [type="number"], [type="date"]),
+  textarea,
+  select {
+    font-size: 1rem;
   }
 }
 

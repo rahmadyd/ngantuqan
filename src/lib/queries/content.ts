@@ -22,33 +22,24 @@ import type {
   Testimonial,
 } from "@/types/models";
 
-/**
- * Read layer.
- *
- * Every function queries Supabase when credentials exist and falls back to the
- * clearly-labelled demonstration data in src/lib/data/demo.ts when they do not.
- * The fallback exists so the site can be reviewed and built without a live
- * project — it is never the production data source.
- *
- * The reads use the public client (no session, no cookies) and are cached for
- * a minute (see src/lib/cache.ts): the catalogue is read on every page
- * render, and a hosted database is a network hop away. An admin write clears
- * the cache, so the studio never sees a stale edit.
- *
- * Every read takes the visitor's language. The English text stays on the
- * record and the translated wording sits beside it in a JSONB column, so a
- * record that has not been translated yet still reads in English rather than
- * disappearing from the Indonesian page.
- *
- * See docs/02-technical-architecture.md §2.4
- */
+const allowDemo = process.env.NODE_ENV !== "production";
 
-async function db() {
-  try {
-    return createPublicClient();
-  } catch {
-    return null;
-  }
+function db() {
+  const client = createPublicClient();
+  if (!client && !allowDemo) throw new Error("Supabase catalogue is not configured");
+  return client;
+}
+
+function titleFilter(search: string, locale: Locale) {
+  const text = search.replace(/[\\%_]/g, "\\$&");
+  const pattern = JSON.stringify("%" + text + "%");
+  const source = "title.ilike." + pattern;
+  return locale === "id" ? source + ",translations->id->>title.ilike." + pattern : source;
+}
+
+function matchesTitle(row: { title: string; translations?: unknown }, locale: Locale, q: string) {
+  const translated = applyTranslations({ title: row.title }, row.translations, locale, ["title"]);
+  return [row.title, translated.title].some((title) => title.toLowerCase().includes(q));
 }
 
 /** The fields of a category that carry a translation. */
@@ -171,7 +162,7 @@ function demoPublishedProjects(
   }
   if (options?.search) {
     const q = options.search.toLowerCase();
-    rows = rows.filter((p) => p.title.toLowerCase().includes(q));
+    rows = rows.filter((p) => matchesTitle(p, locale, q));
   }
   const offset = options?.offset ?? 0;
   const limit = options?.limit ?? rows.length;
@@ -228,10 +219,9 @@ export async function getPublishedProjects(options?: {
   locale?: Locale;
 }): Promise<Project[]> {
   const locale = options?.locale ?? DEFAULT_LOCALE;
-  const key = `projects:${locale}:${options?.categorySlug ?? ""}:${options?.search ?? ""}:${options?.limit ?? ""}:${options?.offset ?? ""}`;
-
-  return cached(key, async () => {
-    const supabase = await db();
+  const key = JSON.stringify(["projects", locale, options]);
+  const load = async () => {
+    const supabase = db();
 
     if (!supabase) return demoPublishedProjects(options, locale);
 
@@ -241,17 +231,19 @@ export async function getPublishedProjects(options?: {
         .select(PROJECT_SELECT)
         .eq("is_published", true)
         .order("is_featured", { ascending: false })
-        .order("created_at", { ascending: false });
+        .order("created_at", { ascending: false })
+        .order("id");
 
       if (options?.categorySlug) {
         // The category list is cached, so this lookup costs nothing extra.
         const categories = await getCategories("PORTFOLIO", locale);
         const category = categories.find((c) => c.slug === options.categorySlug);
-        if (category) query = query.eq("category_id", category.id);
+        if (!category) return [];
+        query = query.eq("category_id", category.id);
       }
 
       if (options?.search) {
-        query = query.ilike("title", `%${options.search}%`);
+        query = query.or(titleFilter(options.search, locale));
       }
 
       if (options?.limit !== undefined) {
@@ -265,10 +257,12 @@ export async function getPublishedProjects(options?: {
         mapProject(row, locale),
       );
     } catch (error) {
+      if (!allowDemo) throw error;
       console.warn("[content] projects read failed, using demonstration data:", error);
       return demoPublishedProjects(options, locale);
     }
-  });
+  };
+  return options?.search ? load() : cached(key, load);
 }
 
 export async function getFeaturedProjects(
@@ -276,7 +270,7 @@ export async function getFeaturedProjects(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<Project[]> {
   return cached(`projects:featured:${locale}:${limit}`, async () => {
-    const supabase = await db();
+    const supabase = db();
 
     if (!supabase) return demoFeaturedProjects(limit, locale);
 
@@ -294,6 +288,7 @@ export async function getFeaturedProjects(
         mapProject(row, locale),
       );
     } catch (error) {
+      if (!allowDemo) throw error;
       console.warn(
         "[content] featured projects read failed, using demonstration data:",
         error,
@@ -308,7 +303,7 @@ export async function getProjectBySlug(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<(Project & { images: Project["images"] }) | null> {
   return cached(`project:${locale}:${slug}`, async () => {
-    const supabase = await db();
+    const supabase = db();
 
     if (!supabase) return demoProjectBySlug(slug, locale);
 
@@ -325,12 +320,13 @@ export async function getProjectBySlug(
       const row = data as unknown as Record<string, unknown>;
       const project = mapProject(row, locale);
 
-      const { data: images } = await supabase
+      const { data: images, error: imageError } = await supabase
         .from("project_images")
         .select("id, image_url, alt_text, display_order, translations")
         .eq("project_id", project.id)
         .order("display_order", { ascending: true });
 
+      if (imageError) throw new Error(imageError.message);
       const list = (images ?? []) as NonNullable<Project["images"]>;
 
       return {
@@ -348,6 +344,7 @@ export async function getProjectBySlug(
         ),
       };
     } catch (error) {
+      if (!allowDemo) throw error;
       console.warn("[content] project read failed, using demonstration data:", error);
       return demoProjectBySlug(slug, locale);
     }
@@ -369,7 +366,7 @@ export async function getRelatedProjects(
   return cached(
     `projects:related:${locale}:${project.category_id ?? ""}:${limit}`,
     async () => {
-      const supabase = await db();
+      const supabase = db();
 
       if (!supabase) return demoRelatedProjects(project, limit, locale);
 
@@ -396,6 +393,7 @@ export async function getRelatedProjects(
 
         return [...sameCategory, ...fallback].slice(0, limit);
       } catch (error) {
+        if (!allowDemo) throw error;
         console.warn(
           "[content] related projects read failed, using demonstration data:",
           error,
@@ -415,7 +413,7 @@ export async function getCategories(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<Category[]> {
   return cached(`categories:${locale}:${type}`, async () => {
-    const supabase = await db();
+    const supabase = db();
 
     if (!supabase) {
       return DEMO_CATEGORIES.filter((c) => c.type === type).map((c) =>
@@ -435,6 +433,7 @@ export async function getCategories(
         (data ?? []) as unknown as Parameters<typeof toCategory>[0][]
       ).map((row) => toCategory(row, locale));
     } catch (error) {
+      if (!allowDemo) throw error;
       console.warn("[content] categories read failed, using demonstration data:", error);
       return DEMO_CATEGORIES.filter((c) => c.type === type).map((c) =>
         toCategory(c, locale),
@@ -501,7 +500,7 @@ export async function getActiveServices(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<Service[]> {
   return cached(`services:active:${locale}`, async () => {
-    const supabase = await db();
+    const supabase = db();
 
     if (!supabase) return demoActiveServices(locale);
 
@@ -517,6 +516,7 @@ export async function getActiveServices(
         mapService(row, locale),
       );
     } catch (error) {
+      if (!allowDemo) throw error;
       console.warn("[content] services read failed, using demonstration data:", error);
       return demoActiveServices(locale);
     }
@@ -528,7 +528,7 @@ export async function getServiceBySlug(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<(Service & { packages: NonNullable<Service["packages"]> }) | null> {
   return cached(`service:${locale}:${slug}`, async () => {
-    const supabase = await db();
+    const supabase = db();
 
     if (!supabase) return demoServiceBySlug(slug, locale);
 
@@ -544,7 +544,7 @@ export async function getServiceBySlug(
       if (!data) return null;
       const service = mapService(data as unknown as Record<string, unknown>, locale);
 
-      const { data: packages } = await supabase
+      const { data: packages, error: packageError } = await supabase
         .from("service_packages")
         .select(
           "id, service_id, name, description, price, revision_count, delivery_days, features, is_active, translations",
@@ -553,6 +553,7 @@ export async function getServiceBySlug(
         .eq("is_active", true)
         .order("price", { ascending: true });
 
+      if (packageError) throw new Error(packageError.message);
       return {
         ...service,
         packages: ((packages ?? []) as unknown as Record<string, unknown>[]).map(
@@ -576,6 +577,7 @@ export async function getServiceBySlug(
         ) as NonNullable<Service["packages"]>,
       };
     } catch (error) {
+      if (!allowDemo) throw error;
       console.warn("[content] service read failed, using demonstration data:", error);
       return demoServiceBySlug(slug, locale);
     }
@@ -620,6 +622,10 @@ function mapProduct(
   return applyTranslations(base, row.translations, locale, PRODUCT_FIELDS);
 }
 
+function effectivePrice(product: Pick<Product, "price" | "discount_price">) {
+  return product.discount_price ?? product.price;
+}
+
 function demoPublishedProducts(
   options:
     | {
@@ -638,12 +644,12 @@ function demoPublishedProducts(
   }
   if (options?.search) {
     const q = options.search.toLowerCase();
-    rows = rows.filter((p) => p.title.toLowerCase().includes(q));
+    rows = rows.filter((p) => matchesTitle(p, locale, q));
   }
   if (options?.sort === "price-asc") {
-    rows.sort((a, b) => a.price - b.price);
+    rows.sort((a, b) => effectivePrice(a) - effectivePrice(b));
   } else if (options?.sort === "price-desc") {
-    rows.sort((a, b) => b.price - a.price);
+    rows.sort((a, b) => effectivePrice(b) - effectivePrice(a));
   }
   const offset = options?.offset ?? 0;
   const limit = options?.limit ?? rows.length;
@@ -686,36 +692,53 @@ export async function getPublishedProducts(options?: {
   locale?: Locale;
 }): Promise<Product[]> {
   const locale = options?.locale ?? DEFAULT_LOCALE;
-  const key = `products:${locale}:${options?.categorySlug ?? ""}:${options?.search ?? ""}:${options?.sort ?? ""}:${options?.limit ?? ""}:${options?.offset ?? ""}`;
-
-  return cached(key, async () => {
-    const supabase = await db();
+  const key = JSON.stringify(["products", locale, options]);
+  const load = async () => {
+    const supabase = db();
 
     if (!supabase) return demoPublishedProducts(options, locale);
 
     try {
-      let query = supabase
-        .from("products")
-        .select(PRODUCT_SELECT)
-        .eq("is_published", true);
+      const categoryId = options?.categorySlug
+        ? (await getCategories("PRODUCT", locale)).find((c) => c.slug === options.categorySlug)?.id
+        : undefined;
+      if (options?.categorySlug && !categoryId) return [];
 
-      if (options?.categorySlug) {
-        // The category list is cached, so this lookup costs nothing extra.
-        const categories = await getCategories("PRODUCT", locale);
-        const category = categories.find((c) => c.slug === options.categorySlug);
-        if (category) query = query.eq("category_id", category.id);
+      const queryBuilder = () => {
+        let query = supabase.from("products").select(PRODUCT_SELECT).eq("is_published", true);
+        if (categoryId) query = query.eq("category_id", categoryId);
+        if (options?.search) query = query.or(titleFilter(options.search, locale));
+        return query;
+      };
+
+      if (options?.sort === "price-asc" || options?.sort === "price-desc") {
+        const ascending = options.sort === "price-asc";
+        const offset = options.offset ?? 0;
+        const end = options.limit === undefined ? undefined : offset + options.limit;
+        // Each group contributes at most the first "end" rows to the merged page.
+        const group = async (discounted: boolean) => {
+          const rows: Product[] = [];
+          const batch = 500;
+          while (end === undefined || rows.length < end) {
+            const size = Math.min(batch, (end ?? Infinity) - rows.length);
+            const part = queryBuilder();
+            const sorted = discounted
+              ? part.not("discount_price", "is", null).order("discount_price", { ascending })
+              : part.is("discount_price", null).order("price", { ascending });
+            const { data, error } = await sorted.order("id").range(rows.length, rows.length + size - 1);
+            if (error) throw new Error(error.message);
+            for (const row of data) rows.push(mapProduct(row, locale));
+            if (data.length < size) break;
+          }
+          return rows;
+        };
+        const groups = await Promise.all([group(false), group(true)]);
+        return groups.flat().sort((a, b) =>
+          (ascending ? 1 : -1) * (effectivePrice(a) - effectivePrice(b)),
+        ).slice(offset, end);
       }
 
-      if (options?.search) query = query.ilike("title", `%${options.search}%`);
-
-      if (options?.sort === "price-asc") {
-        query = query.order("price", { ascending: true });
-      } else if (options?.sort === "price-desc") {
-        query = query.order("price", { ascending: false });
-      } else {
-        query = query.order("created_at", { ascending: false });
-      }
-
+      let query = queryBuilder().order("created_at", { ascending: false }).order("id");
       if (options?.limit !== undefined) {
         const offset = options.offset ?? 0;
         query = query.range(offset, offset + options.limit - 1);
@@ -727,10 +750,12 @@ export async function getPublishedProducts(options?: {
         mapProduct(row, locale),
       );
     } catch (error) {
+      if (!allowDemo) throw error;
       console.warn("[content] products read failed, using demonstration data:", error);
       return demoPublishedProducts(options, locale);
     }
-  });
+  };
+  return options?.search ? load() : cached(key, load);
 }
 
 export async function getFeaturedProducts(
@@ -738,7 +763,7 @@ export async function getFeaturedProducts(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<Product[]> {
   return cached(`products:featured:${locale}:${limit}`, async () => {
-    const supabase = await db();
+    const supabase = db();
 
     if (!supabase) return demoFeaturedProducts(limit, locale);
 
@@ -756,6 +781,7 @@ export async function getFeaturedProducts(
         mapProduct(row, locale),
       );
     } catch (error) {
+      if (!allowDemo) throw error;
       console.warn(
         "[content] featured products read failed, using demonstration data:",
         error,
@@ -770,7 +796,7 @@ export async function getProductBySlug(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<(Product & { images: Product["images"] }) | null> {
   return cached(`product:${locale}:${slug}`, async () => {
-    const supabase = await db();
+    const supabase = db();
 
     if (!supabase) return demoProductBySlug(slug, locale);
 
@@ -787,12 +813,13 @@ export async function getProductBySlug(
 
       const product = mapProduct(data as unknown as Record<string, unknown>, locale);
 
-      const { data: images } = await supabase
+      const { data: images, error: imageError } = await supabase
         .from("product_images")
         .select("id, image_url, alt_text, display_order, translations")
         .eq("product_id", product.id)
         .order("display_order", { ascending: true });
 
+      if (imageError) throw new Error(imageError.message);
       const list = (images ?? []) as NonNullable<Product["images"]>;
 
       return {
@@ -810,6 +837,7 @@ export async function getProductBySlug(
         ),
       };
     } catch (error) {
+      if (!allowDemo) throw error;
       console.warn("[content] product read failed, using demonstration data:", error);
       return demoProductBySlug(slug, locale);
     }
@@ -853,7 +881,7 @@ export async function getPublishedTestimonials(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<Testimonial[]> {
   return cached(`testimonials:${locale}:${limit ?? "all"}`, async () => {
-    const supabase = await db();
+    const supabase = db();
 
     if (!supabase) return demoTestimonials(limit, locale);
 
@@ -898,6 +926,7 @@ export async function getPublishedTestimonials(
         );
       });
     } catch (error) {
+      if (!allowDemo) throw error;
       console.warn(
         "[content] testimonials read failed, using demonstration data:",
         error,
@@ -915,7 +944,7 @@ export async function getSiteSettings(
   locale: Locale = DEFAULT_LOCALE,
 ): Promise<SiteSettings> {
   return cached(`site-settings:${locale}`, async () => {
-    const supabase = await db();
+    const supabase = db();
 
     if (!supabase) {
       const demo = DEMO_SETTINGS;
@@ -935,10 +964,12 @@ export async function getSiteSettings(
       };
     }
 
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from("site_settings")
-      .select("setting_key, setting_value");
+      .select("setting_key, setting_value")
+      .in("setting_key", ["studio", "studio.socials"]);
 
+    if (error) console.error("[content] settings unavailable", error.message);
     const map = new Map(
       ((data ?? []) as unknown as { setting_key: string; setting_value: unknown }[]).map(
         (row) => [row.setting_key, row.setting_value],
@@ -963,15 +994,15 @@ export async function getSiteSettings(
     };
 
     return {
-      studioName: (studio.name as string) ?? DEMO_SETTINGS.studioName,
-      tagline: pick("tagline", (studio.tagline as string) ?? DEMO_SETTINGS.tagline),
-      email: (studio.email as string) ?? DEMO_SETTINGS.email,
+      studioName: (studio.name as string) ?? (allowDemo ? DEMO_SETTINGS.studioName : "ngantuqan"),
+      tagline: pick("tagline", (studio.tagline as string) ?? (allowDemo ? DEMO_SETTINGS.tagline : "")),
+      email: (studio.email as string) ?? (allowDemo ? DEMO_SETTINGS.email : ""),
       logoUrl: resolveMediaSrc(studio.logoUrl as string | null),
       faviconUrl: resolveMediaSrc(studio.faviconUrl as string | null),
-      socials: socials.items ?? DEMO_SETTINGS.socials,
+      socials: socials.items ?? (allowDemo ? DEMO_SETTINGS.socials : []),
       footerNote: pick(
         "footerNote",
-        (studio.footerNote as string) ?? DEMO_SETTINGS.footerNote,
+        (studio.footerNote as string) ?? (allowDemo ? DEMO_SETTINGS.footerNote : ""),
       ),
     };
   });

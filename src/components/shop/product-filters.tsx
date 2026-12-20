@@ -39,22 +39,9 @@ export function ProductFilters({
     (next: { category?: string; q?: string; sort?: string }) => {
       const params = new URLSearchParams(searchParams.toString());
 
-      if (next.category === undefined) {
-        params.delete("category");
-      } else if (next.category) {
-        params.set("category", next.category);
-      }
-
-      if (next.q === undefined) {
-        params.delete("q");
-      } else if (next.q) {
-        params.set("q", next.q);
-      }
-
-      if (next.sort === undefined) {
-        params.delete("sort");
-      } else if (next.sort) {
-        params.set("sort", next.sort);
+      for (const [key, value] of Object.entries(next)) {
+        if (value) params.set(key, value);
+        else params.delete(key);
       }
 
       params.delete("page");
@@ -81,7 +68,7 @@ export function ProductFilters({
     cn(
       "inline-flex min-h-11 items-center rounded-md border px-3.5 font-label text-sm font-medium transition-colors duration-150",
       active
-        ? "border-accent bg-accent text-text"
+        ? "border-accent bg-accent text-on-accent"
         : "border-border-strong text-muted hover:border-accent hover:text-text",
     );
 

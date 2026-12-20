@@ -1,4 +1,5 @@
 "use client";
+import { Turnstile } from "@/components/turnstile";
 
 import { useActionState, useEffect, useRef } from "react";
 import Link from "next/link";
@@ -173,6 +174,7 @@ export function CheckoutForm() {
             submittedValues.current = getValues();
           }}
         >
+      <Turnstile action="checkout" key={isPending ? "pending" : "ready"} />
           <h2 className="font-display text-lg font-semibold">
             {t.checkout.yourDetails}
           </h2>

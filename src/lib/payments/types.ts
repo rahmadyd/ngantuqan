@@ -56,6 +56,8 @@ export interface PaymentSession {
 
 /** A payment that has been verified and may mark an order paid. */
 export interface PaymentVerification {
+  amountMinor?: number;
+  currency?: string;
   provider: string;
   orderNumber: string;
   status: PaymentStatus;

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock, Mail, MessageSquare } from "lucide-react";
-import { Container, Eyebrow } from "@/components/layout/primitives";
+import { Container, ContourMark, Eyebrow } from "@/components/layout/primitives";
 import { ContactForm } from "@/components/forms/contact-form";
 import { getDictionary } from "@/lib/i18n/server";
 import { PageUnavailable } from "@/components/public/page-unavailable";
@@ -29,7 +29,8 @@ export default async function ContactPage() {
 
   return (
     <>
-      <section className="border-b border-border bg-surface-sunken py-16 md:py-20">
+      <section className="relative border-b border-border bg-surface-sunken py-16 md:py-20">
+        <ContourMark cropped />
         <Container>
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -44,45 +45,45 @@ export default async function ContactPage() {
 
             <div className="lg:col-span-5 lg:pt-14">
               <dl className="space-y-6">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tint">
-                    <Mail aria-hidden="true" className="size-4 text-primary" />
-                  </span>
-                  <div>
-                    <dt className="eyebrow">{t.contact.email}</dt>
-                    <dd className="mt-1">
-                      <a
-                        href={`mailto:${settings.email}`}
-                        className="font-display text-lg font-semibold text-text underline-offset-4 hover:underline"
-                      >
-                        {settings.email}
-                      </a>
-                    </dd>
-                  </div>
+                <div className="relative pl-12">
+                  <dt className="eyebrow">
+                    <span className="absolute top-0.5 left-0 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tint">
+                      <Mail aria-hidden="true" className="size-4 text-primary" />
+                    </span>
+                    {t.contact.email}
+                  </dt>
+                  <dd className="mt-1">
+                    <a
+                      href={`mailto:${settings.email}`}
+                      className="font-display text-lg font-semibold text-text underline-offset-4 hover:underline"
+                    >
+                      {settings.email}
+                    </a>
+                  </dd>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tint">
-                    <Clock aria-hidden="true" className="size-4 text-primary" />
-                  </span>
-                  <div>
-                    <dt className="eyebrow">{t.contact.responseTime}</dt>
-                    <dd className="mt-1 font-display text-lg font-semibold">
-                      {t.contact.responseValue}
-                    </dd>
-                  </div>
+                <div className="relative pl-12">
+                  <dt className="eyebrow">
+                    <span className="absolute top-0.5 left-0 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tint">
+                      <Clock aria-hidden="true" className="size-4 text-primary" />
+                    </span>
+                    {t.contact.responseTime}
+                  </dt>
+                  <dd className="mt-1 font-display text-lg font-semibold">
+                    {t.contact.responseValue}
+                  </dd>
                 </div>
 
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tint">
-                    <MessageSquare aria-hidden="true" className="size-4 text-primary" />
-                  </span>
-                  <div>
-                    <dt className="eyebrow">{t.contact.goodToInclude}</dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-muted">
-                      {t.contact.goodToIncludeBody}
-                    </dd>
-                  </div>
+                <div className="relative pl-12">
+                  <dt className="eyebrow">
+                    <span className="absolute top-0.5 left-0 flex size-9 shrink-0 items-center justify-center rounded-full bg-surface-tint">
+                      <MessageSquare aria-hidden="true" className="size-4 text-primary" />
+                    </span>
+                    {t.contact.goodToInclude}
+                  </dt>
+                  <dd className="mt-1 text-sm leading-relaxed text-muted">
+                    {t.contact.goodToIncludeBody}
+                  </dd>
                 </div>
               </dl>
             </div>

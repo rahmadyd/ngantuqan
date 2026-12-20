@@ -170,6 +170,7 @@ export async function updateDigitalOrderPayment(
   if (readError) return adminError(readError.message);
   if (!order) return adminError("That order no longer exists.");
 
+  if (order.payment_status === "REFUNDED" && input.payment_status !== "REFUNDED") return adminError("Refunded orders are closed.");
   if (input.payment_status === "PAID") {
     // The provider says the payment is good — for the manual provider that
     // means the studio checked the transfer. The RPC is the only path that

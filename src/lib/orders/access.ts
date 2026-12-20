@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
@@ -18,9 +19,9 @@ const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
 function secret() {
   const value =
-    process.env.ORDER_ACCESS_SECRET ?? process.env.SUPABASE_SECRET_KEY;
+    process.env.ORDER_ACCESS_SECRET;
 
-  if (!value) {
+  if (!value || value.length < 32) {
     throw new Error(
       "ORDER_ACCESS_SECRET is not configured, so order access tokens cannot be signed.",
     );
@@ -69,7 +70,7 @@ export function verifyOrderAccessToken(
   token: string | null | undefined,
   expectedOrderNumber?: string,
 ): OrderAccessPayload | null {
-  if (!token) return null;
+  if (!token || token.length > 2048 || token.split(".").length !== 2) return null;
 
   const [encoded, signature] = token.split(".");
   if (!encoded || !signature) return null;
@@ -94,11 +95,26 @@ export function verifyOrderAccessToken(
     return null;
   }
 
-  if (payload.expiresAt < Date.now()) return null;
+  if (!Number.isFinite(payload.expiresAt) || payload.expiresAt <= Date.now()) return null;
 
   if (expectedOrderNumber && payload.orderNumber !== expectedOrderNumber) {
     return null;
   }
 
   return payload;
+}
+
+export async function saveOrderAccess(orderNumber: string, email: string) {
+  (await cookies()).set("order_" + orderNumber, createOrderAccessToken(orderNumber, email), {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NEXT_PUBLIC_SITE_URL?.startsWith("https://"),
+    path: "/order-confirmation/" + orderNumber,
+    maxAge: TOKEN_TTL_SECONDS,
+  });
+}
+
+export async function readOrderAccess(orderNumber: string) {
+  if (!/^DO-[0-9]{4}-([0-9]{5}|[A-F0-9]{20})$/.test(orderNumber)) return null;
+  return verifyOrderAccessToken((await cookies()).get("order_" + orderNumber)?.value, orderNumber);
 }

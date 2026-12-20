@@ -1,3 +1,4 @@
+import { AddToCartButton } from "./add-to-cart-button";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -17,12 +18,16 @@ import type { Product } from "@/types/models";
 export async function ProductCard({
   product,
   className,
+  headingAs: Heading = "h3",
   priority = false,
+  quickAdd = false,
   index,
 }: {
   product: Product;
   className?: string;
+  headingAs?: "h2" | "h3";
   priority?: boolean;
+  quickAdd?: boolean;
   nature?: boolean;
   index?: number;
 }) {
@@ -77,14 +82,14 @@ export async function ProductCard({
           ) : null}
         </div>
 
-        <h3 className="mt-2.5 font-display text-lg leading-snug font-medium tracking-[-0.02em]">
+        <Heading className="mt-2.5 font-display text-lg leading-snug font-medium tracking-[-0.02em]">
           <Link
             href={`/shop/${product.slug}`}
             className="inline-flex min-h-11 items-center after:absolute after:inset-0"
           >
             {product.title}
           </Link>
-        </h3>
+        </Heading>
 
         <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">
           {product.description}
@@ -104,6 +109,15 @@ export async function ProductCard({
             {product.file_format}
           </p>
         ) : null}
+        {quickAdd && (
+          <AddToCartButton
+            compact
+            productId={product.id}
+            title={product.title}
+            price={product.price}
+            discountPrice={product.discount_price}
+          />
+        )}
       </div>
     </article>
   );

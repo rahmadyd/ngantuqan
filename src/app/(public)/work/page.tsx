@@ -3,7 +3,7 @@ import { FolderOpen } from "lucide-react";
 import { Suspense } from "react";
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { ProjectFilters } from "@/components/portfolio/project-filters";
-import { Container, Eyebrow } from "@/components/layout/primitives";
+import { Container, ContourMark, Eyebrow } from "@/components/layout/primitives";
 import { EmptyState, FilterSkeleton } from "@/components/ui/feedback";
 import { ButtonLink } from "@/components/ui/button-link";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
@@ -37,8 +37,8 @@ export default async function WorkPage({
     return <PageUnavailable pageKey="work" />;
   }
 
-  const category = params.category;
-  const search = params.q;
+  const category = typeof params.category === "string" ? params.category : undefined;
+  const search = typeof params.q === "string" ? params.q.trim() : undefined;
   const page = parsePageParam(params.page);
 
   const [categories, projects] = await Promise.all([
@@ -46,7 +46,7 @@ export default async function WorkPage({
     getPublishedProjects({
       categorySlug: category,
       search,
-      limit: PAGE_SIZE,
+      limit: PAGE_SIZE + 1,
       offset: (page - 1) * PAGE_SIZE,
       locale,
     }),
@@ -54,7 +54,8 @@ export default async function WorkPage({
 
   return (
     <>
-      <section className="border-b border-border bg-surface-sunken py-16 md:py-20">
+      <section className="relative border-b border-border bg-surface-sunken py-16 md:py-20">
+        <ContourMark cropped />
         <Container>
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
@@ -95,8 +96,9 @@ export default async function WorkPage({
           ) : (
             <>
               <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {projects.map((project, index) => (
+                {projects.slice(0, PAGE_SIZE).map((project, index) => (
                   <ProjectCard
+                    headingAs="h2"
                     key={project.id}
                     project={project}
                     priority={index < 3}
@@ -104,7 +106,7 @@ export default async function WorkPage({
                 ))}
               </div>
 
-              {projects.length === PAGE_SIZE ? (
+              {page > 1 || projects.length > PAGE_SIZE ? (
                 <nav
                   aria-label="Pagination"
                   className="mt-14 flex items-center justify-center gap-3"
@@ -125,17 +127,19 @@ export default async function WorkPage({
                   <span className="font-label text-sm text-muted">
                     {fill(t.common.page, { number: page })}
                   </span>
-                  <ButtonLink
-                    href={`/work?${new URLSearchParams(
-                      Object.entries({ category, q: search }).filter(
-                        ([, value]) => value,
-                      ) as [string, string][],
-                    ).toString()}&page=${page + 1}`}
-                    variant="outline"
-                    size="sm"
-                  >
-                    {t.common.next}
-                  </ButtonLink>
+                  {projects.length > PAGE_SIZE ? (
+                    <ButtonLink
+                      href={`/work?${new URLSearchParams(
+                        Object.entries({ category, q: search }).filter(
+                          ([, value]) => value,
+                        ) as [string, string][],
+                      ).toString()}&page=${page + 1}`}
+                      variant="outline"
+                      size="sm"
+                    >
+                      {t.common.next}
+                    </ButtonLink>
+                  ) : null}
                 </nav>
               ) : null}
             </>

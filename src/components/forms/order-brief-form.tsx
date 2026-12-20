@@ -1,4 +1,5 @@
 "use client";
+import { Turnstile } from "@/components/turnstile";
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -112,6 +113,7 @@ export function OrderBriefForm({
         submittedValues.current = getValues();
       }}
     >
+      <Turnstile action="order-brief" key={isPending ? "pending" : "ready"} />
       {state.status === "error" && state.message ? (
         <Alert variant="danger" title={t.order.couldNotSend}>
           {state.message}
@@ -197,7 +199,7 @@ export function OrderBriefForm({
           />
           <p className="mt-2 text-sm text-muted">
             {t.order.differentService}{" "}
-            <Link href="/services" className="text-primary underline-offset-4 hover:underline">
+            <Link href="/services" className="text-primary underline underline-offset-4 hover:decoration-2">
               {t.services.allServices}
             </Link>
             .

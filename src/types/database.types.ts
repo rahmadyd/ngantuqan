@@ -476,7 +476,7 @@ isOneToOne: false
 { Args: { "p_action": string,"p_entity_id"?: string,"p_entity_type": string,"p_metadata"?: Json }; Returns: undefined
                            },
 "record_download":
-{ Args: { "p_order_item_id": string }; Returns: {
+{ Args: { "p_order_item_id": string,"p_actor": string,"p_admin": boolean }; Returns: {
               "file_name": string,"storage_path": string
             }[]
                            },
@@ -486,7 +486,7 @@ isOneToOne: false
             }[]
                            },
 "record_purchase":
-{ Args: { "p_customer_email": string,"p_customer_name": string,"p_items": Json,"p_payment_provider"?: string }; Returns: {
+{ Args: { "p_customer_email": string,"p_customer_name": string,"p_items": Json,"p_payment_provider"?: string,"p_customer_id"?: string }; Returns: {
               "order_number": string,"total": number
             }[]
                            },

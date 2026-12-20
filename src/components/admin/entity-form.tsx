@@ -69,7 +69,7 @@ export function EntityForm({
   );
 }
 
-function Field({
+export function Field({
   field,
   error,
 }: {
