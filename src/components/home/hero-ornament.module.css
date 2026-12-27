@@ -1,0 +1,75 @@
+.ornament {
+  position: relative;
+  width: min(100%, 25rem);
+  aspect-ratio: 1.45;
+  margin: 1.75rem auto 0;
+  pointer-events: none;
+}
+
+.arc {
+  position: absolute;
+  inset: 52% 12% 1% 8%;
+  background: linear-gradient(125deg, #9f3810, var(--accent) 46%, #ffb181 82%);
+  clip-path: polygon(2% 38%, 9% 65%, 24% 81%, 47% 83%, 69% 65%, 88% 36%, 97% 9%, 93% 38%, 75% 70%, 50% 88%, 26% 87%, 9% 69%);
+  clip-path: shape(
+    from 2% 38%,
+    curve to 47% 83% with 8% 76% / 25% 89%,
+    curve to 97% 9% with 74% 76% / 91% 37%,
+    curve to 48% 89% with 94% 48% / 74% 83%,
+    curve to 2% 38% with 24% 96% / 6% 79%,
+    close
+  );
+}
+
+.nib {
+  position: absolute;
+  inset: 10% 34% 24% 32%;
+  background:
+    linear-gradient(161deg, #ffa269, var(--accent) 58%, var(--accent-active));
+  clip-path: polygon(50% 1%, 91% 59%, 96% 71%, 75% 98%, 25% 98%, 4% 71%, 9% 59%);
+  clip-path: shape(
+    from 50% 1%,
+    curve to 91% 59% with 64% 25% / 84% 47%,
+    curve to 95% 74% with 95% 66% / 97% 69%,
+    line to 78% 95%,
+    curve to 72% 99% with 76% 98% / 74% 99%,
+    line to 28% 99%,
+    curve to 22% 95% with 26% 99% / 24% 98%,
+    line to 5% 74%,
+    curve to 9% 59% with 3% 69% / 5% 66%,
+    curve to 50% 1% with 16% 47% / 36% 25%,
+    close
+  );
+  transform: rotate(29deg);
+}
+
+.nib::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background:
+    radial-gradient(circle at 50% 61%, var(--bg) 0 5%, transparent 5.5%),
+    linear-gradient(var(--bg), var(--bg)) top center / 2% 62% no-repeat;
+}
+
+.star {
+  position: absolute;
+  top: 4%;
+  left: 65%;
+  width: 11%;
+  aspect-ratio: 1;
+  background: #ffc091;
+  clip-path: polygon(50% 0%, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0% 50%, 37% 37%);
+}
+
+@media (min-width: 75rem) {
+  .ornament {
+    position: absolute;
+    top: 50%;
+    right: 4%;
+    width: clamp(23rem, 33vw, 30rem);
+    aspect-ratio: 1.25;
+    margin: 0;
+    transform: translateY(-50%);
+  }
+}

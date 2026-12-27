@@ -1,6 +1,7 @@
-import { Container, ContourMark, NumberedLabel } from "@/components/layout/primitives";
+import { Container, NumberedLabel } from "@/components/layout/primitives";
 import { ButtonLink } from "@/components/ui/button-link";
 import { homeCopy } from "@/lib/queries/home";
+import styles from "./hero-ornament.module.css";
 
 export async function HeroSection() {
   const { text, links } = await homeCopy("hero");
@@ -8,7 +9,6 @@ export async function HeroSection() {
   return (
     <section className="border-b border-border bg-background">
       <Container className="relative py-12 md:py-16 lg:py-20">
-        <ContourMark />
         <div className="max-w-2xl">
           <NumberedLabel index="01" label={text.eyebrow} />
 
@@ -28,6 +28,11 @@ export async function HeroSection() {
               {text.ctaDiscover}
             </ButtonLink>
           </div>
+        </div>
+        <div className={styles.ornament} aria-hidden="true">
+          <span className={styles.arc} />
+          <span className={styles.nib} />
+          <span className={styles.star} />
         </div>
       </Container>
     </section>
