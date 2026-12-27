@@ -192,10 +192,9 @@ export const en = {
     noPurchaseLinks: "Purchase links are not available yet.",
     externalDelivery: "Payment and download are handled by the selected store.",
     eyebrow: "Shop",
-    metaDescription:
-      "Products from ngantuqan. Original illustration, ready to buy.",
-    title: "Products made by ngantuqan.",
-    lede: "Original illustration, made into products. Browse available items, check what's inside, and buy. Physical items ship from Indonesia; any digital products are instant downloads.",
+    metaDescription: "Explore digital products by ngantuqan. Buy and download through Lynk.id or Gumroad.",
+    title: "Digital products by ngantuqan.",
+    lede: "Browse our digital products, then open a product page to buy and download it through Lynk.id or Gumroad.",
     filterAll: "All products",
     searchPlaceholder: "Search products by title...",
     searchLabel: "Search products by title",

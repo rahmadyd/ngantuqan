@@ -195,10 +195,9 @@ export const id: Dictionary = {
     noPurchaseLinks: "Tautan pembelian belum tersedia.",
     externalDelivery: "Pembayaran dan unduhan diproses oleh toko yang kamu pilih.",
     eyebrow: "Toko",
-    metaDescription:
-      "Produk dari ngantuqan. Ilustrasi original, siap dibeli.",
-    title: "Produk buatan ngantuqan.",
-    lede: "Ilustrasi original, dijadikan produk. Telusuri barang yang tersedia, lihat isinya, dan beli. Barang fisik dikirim dari Indonesia; produk digital unduh seketika.",
+    metaDescription: "Lihat katalog produk digital ngantuqan. Beli dan unduh lewat Lynk.id atau Gumroad.",
+    title: "Produk digital ngantuqan.",
+    lede: "Jelajahi katalog produk digital kami. Buka detail produk untuk membeli dan mengunduhnya lewat Lynk.id atau Gumroad.",
     filterAll: "Semua produk",
     searchPlaceholder: "Cari produk berdasarkan judul...",
     searchLabel: "Cari produk berdasarkan judul",
