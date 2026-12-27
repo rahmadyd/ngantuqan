@@ -47,6 +47,7 @@ export async function saveAvailability(
 
   const parsed = availabilitySchema.safeParse({
     maintenance_enabled: formData.get("maintenance_enabled") !== null,
+    show_shop_shortcut: formData.has("show_shop_shortcut"),
     maintenance_title: text(formData, "maintenance_title"),
     maintenance_message: text(formData, "maintenance_message"),
     tr_id_maintenance_title: text(formData, "tr_id_maintenance_title"),
@@ -77,6 +78,7 @@ export async function saveAvailability(
       },
     },
     pages,
+    showShopShortcut: input.show_shop_shortcut,
   } as unknown as NonNullable<Json>;
 
   const supabase = await adminDb();
@@ -100,6 +102,7 @@ export async function saveAvailability(
   await logActivity(supabase, "update", "site_setting", data?.id ?? null, {
     key: "availability",
     maintenance: input.maintenance_enabled,
+    showShopShortcut: input.show_shop_shortcut,
   });
 
   revalidateAdmin("/admin/availability");

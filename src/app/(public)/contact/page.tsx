@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Clock, Mail, MessageSquare } from "lucide-react";
-import { Container, ContourMark, Eyebrow } from "@/components/layout/primitives";
+import { Container, Eyebrow } from "@/components/layout/primitives";
 import { ContactForm } from "@/components/forms/contact-form";
 import { getDictionary } from "@/lib/i18n/server";
 import { PageUnavailable } from "@/components/public/page-unavailable";
@@ -30,7 +30,6 @@ export default async function ContactPage() {
   return (
     <>
       <section className="relative border-b border-border bg-surface-sunken py-16 md:py-20">
-        <ContourMark cropped />
         <Container>
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">

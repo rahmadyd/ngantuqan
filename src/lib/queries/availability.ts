@@ -1,7 +1,7 @@
 import "server-only";
 
 import { createPublicClient } from "@/lib/supabase/public";
-import { cached } from "@/lib/cache";
+import { cache } from "react";
 import {
   DEFAULT_AVAILABILITY,
   normaliseAvailability,
@@ -17,30 +17,28 @@ import {
  * project, a demo dataset, a failed read) every page stays enabled and the
  * site is not thrown into maintenance by accident.
  */
-export async function getSiteAvailability(): Promise<SiteAvailability> {
-  return cached("site-availability", async () => {
-    const supabase = createPublicClient();
-    if (!supabase) return DEFAULT_AVAILABILITY;
+export const getSiteAvailability = cache(async (): Promise<SiteAvailability> => {
+  const supabase = createPublicClient();
+  if (!supabase) return DEFAULT_AVAILABILITY;
 
-    try {
-      const { data, error } = await supabase
-        .from("site_settings")
-        .select("setting_value")
-        .eq("setting_key", "availability")
-        .maybeSingle();
+  try {
+    const { data, error } = await supabase
+      .from("site_settings")
+      .select("setting_value")
+      .eq("setting_key", "availability")
+      .maybeSingle();
 
-      if (error || !data) return DEFAULT_AVAILABILITY;
+    if (error || !data) return DEFAULT_AVAILABILITY;
 
-      return normaliseAvailability(data.setting_value);
-    } catch (error) {
-      console.warn(
-        "[availability] read failed, treating every page as enabled:",
-        error,
-      );
-      return DEFAULT_AVAILABILITY;
-    }
-  });
-}
+    return normaliseAvailability(data.setting_value);
+  } catch (error) {
+    console.warn(
+      "[availability] read failed, treating every page as enabled:",
+      error,
+    );
+    return DEFAULT_AVAILABILITY;
+  }
+});
 
 /** True unless an administrator has switched this page off. */
 export async function isPageEnabled(key: PageKey): Promise<boolean> {

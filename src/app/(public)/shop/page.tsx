@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PackageOpen } from "lucide-react";
 import { Suspense } from "react";
-import { Container, ContourMark, Eyebrow } from "@/components/layout/primitives";
+import { Container, Eyebrow } from "@/components/layout/primitives";
 import { ProductCard } from "@/components/shop/product-card";
 import { ProductFilters } from "@/components/shop/product-filters";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -62,7 +62,6 @@ export default async function ShopPage({
   return (
     <>
       <section className="relative border-b border-border bg-surface-sunken py-16 md:py-20">
-        <ContourMark cropped />
         <Container>
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">

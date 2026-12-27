@@ -1,7 +1,9 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import type { Metadata } from "next";
 import PublicLoading from "@/components/public/public-loading";
 import { HeroSection } from "@/components/home/hero-section";
+import { Container } from "@/components/layout/primitives";
 import { HomeCta } from "@/components/home/home-cta";
 import { ProductsPreview } from "@/components/home/products-preview";
 import { SelectedWorks } from "@/components/home/selected-works";
@@ -43,6 +45,21 @@ async function HomeContent() {
   return (
     <>
       {sections.hero.visible ? <HeroSection /> : <h1 className="sr-only">ngantuqan</h1>}
+      <Container className="pt-6 md:pt-10">
+        <a
+          href="https://imaginezee.xyz/"
+          className="block overflow-hidden rounded-sm border-2 border-[#c79a51] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e9bf75]"
+        >
+          <Image
+            src="/images/imagine-z-banner.webp"
+            alt="Imagine Z Photobooth Online"
+            width={1800}
+            height={600}
+            className="block h-auto w-full"
+            unoptimized
+          />
+        </a>
+      </Container>
       <Suspense
         fallback={
           <div role="status" className="min-h-screen">

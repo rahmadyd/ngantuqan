@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Container, ContourMark, Eyebrow, Section } from "@/components/layout/primitives";
+import { Container, Eyebrow, Section } from "@/components/layout/primitives";
 import { ButtonLink } from "@/components/ui/button-link";
 import { aboutPage } from "@/lib/queries/about";
 import { publicMediaUrl } from "@/lib/supabase/storage";
@@ -39,7 +39,6 @@ export default async function AboutPage() {
       {!sections.hero.visible && <h1 className="sr-only">{about.title}</h1>}
       {sections.hero.visible && (
         <section className="relative border-b border-border bg-surface-sunken py-16 md:py-24">
-          <ContourMark cropped />
           <Container>
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
               <div className="lg:col-span-7">

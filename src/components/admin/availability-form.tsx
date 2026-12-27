@@ -158,6 +158,17 @@ export function AvailabilityForm({
         </ul>
       </section>
 
+      <section className="rounded-lg border border-border bg-surface p-6 shadow-sm">
+        <h2 className="mb-4 font-display text-lg font-semibold">Navigation</h2>
+        <ToggleSwitch
+          id="show-shop-shortcut"
+          name="show_shop_shortcut"
+          label="Show Shop shortcut"
+          help="Show the bag icon in the header. It opens the Shop page."
+          defaultChecked={initial.showShopShortcut}
+        />
+      </section>
+
       <div className="flex items-center gap-3">
         <Button type="submit" disabled={pending}>
           {pending ? "Saving…" : "Save availability"}

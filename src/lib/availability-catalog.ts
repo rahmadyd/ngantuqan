@@ -69,6 +69,7 @@ export interface MaintenanceConfig {
 export interface SiteAvailability {
   maintenance: MaintenanceConfig;
   pages: Record<PageKey, boolean>;
+  showShopShortcut: boolean;
 }
 
 const DEFAULT_TITLE = "The site is briefly offline";
@@ -95,6 +96,7 @@ export const DEFAULT_AVAILABILITY: SiteAvailability = {
     },
   },
   pages: defaultPages(),
+  showShopShortcut: false,
 };
 
 function readString(value: unknown, fallback: string): string {
@@ -148,6 +150,7 @@ export function normaliseAvailability(value: unknown): SiteAvailability {
       },
     },
     pages,
+    showShopShortcut: root.showShopShortcut === true,
   };
 }
 

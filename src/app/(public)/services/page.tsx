@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Container, ContourMark, Eyebrow } from "@/components/layout/primitives";
+import { Container, Eyebrow } from "@/components/layout/primitives";
 import { ServiceCard } from "@/components/services/service-card";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
 import { PageUnavailable } from "@/components/public/page-unavailable";
@@ -28,7 +28,6 @@ export default async function ServicesPage() {
   return (
     <>
       <section className="relative border-b border-border bg-surface-sunken py-16 md:py-20">
-        <ContourMark cropped />
         <Container>
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">

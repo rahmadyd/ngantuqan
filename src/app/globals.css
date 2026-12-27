@@ -189,58 +189,6 @@
 }
 
 @layer components {
-  .hero-contours {
-    position: absolute;
-    pointer-events: none;
-    color: var(--accent);
-    width: 3rem;
-    aspect-ratio: 1;
-    right: 1.25rem;
-    top: 2rem;
-  }
-
-  :is(.hero-contours, .intro-contours) > span {
-    position: absolute;
-    inset: 6% 30%;
-    border: 1px solid currentColor;
-    border-radius: 50%;
-  }
-
-  .intro-contours {
-    position: absolute;
-    pointer-events: none;
-    overflow: hidden;
-    top: 0;
-    right: max(1.25rem, (100% - 74.5rem) / 2);
-    width: clamp(5rem, 14vw, 10rem);
-    aspect-ratio: 2;
-    color: var(--accent);
-    opacity: 0.78;
-  }
-
-  .intro-contours > span {
-    inset: -88% 30% 12%;
-  }
-
-  @media (width < 64rem) {
-    :is(.hero-contours, .intro-contours) > span:nth-child(even) { display: none; }
-  }
-
-  @media (min-width: 48rem) {
-    .hero-contours { right: 2.5rem; top: 3rem; }
-    .intro-contours { right: max(2.5rem, (100% - 74.5rem) / 2); }
-  }
-
-  @media (min-width: 64rem) {
-    .hero-contours {
-      width: clamp(12rem, calc(100% - 50rem), 23rem);
-      right: 5%;
-      top: 50%;
-      transform: translateY(-50%);
-    }
-    .hero-contours > span { border-width: 1.5px; }
-  }
-
   .admin-table {
     scrollbar-color: var(--border-strong) var(--surface);
     background-image:

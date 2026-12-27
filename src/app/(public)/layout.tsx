@@ -42,7 +42,7 @@ export default async function PublicLayout({
       >
         {dictionary.nav.skipToContent}
       </a>
-      <SiteHeader settings={settings} />
+      <SiteHeader settings={settings} showShopShortcut={availability.showShopShortcut && availability.pages.shop} />
       <main id="main" className="flex-1">
         {children}
       </main>

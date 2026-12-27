@@ -3,7 +3,7 @@ import { FolderOpen } from "lucide-react";
 import { Suspense } from "react";
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { ProjectFilters } from "@/components/portfolio/project-filters";
-import { Container, ContourMark, Eyebrow } from "@/components/layout/primitives";
+import { Container, Eyebrow } from "@/components/layout/primitives";
 import { EmptyState, FilterSkeleton } from "@/components/ui/feedback";
 import { ButtonLink } from "@/components/ui/button-link";
 import { getDictionary, getLocale } from "@/lib/i18n/server";
@@ -55,7 +55,6 @@ export default async function WorkPage({
   return (
     <>
       <section className="relative border-b border-border bg-surface-sunken py-16 md:py-20">
-        <ContourMark cropped />
         <Container>
           <div className="grid gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">

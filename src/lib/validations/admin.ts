@@ -235,6 +235,7 @@ export const studioSettingsSchema = z.object({
 
 export const availabilitySchema = z.object({
   maintenance_enabled: z.boolean(),
+  show_shop_shortcut: z.boolean(),
   maintenance_title: trimmed
     .min(1, "A title is required.")
     .max(120, "Keep the title under 120 characters."),

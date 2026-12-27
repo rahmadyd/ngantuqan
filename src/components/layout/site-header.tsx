@@ -19,7 +19,13 @@ import type { SiteSettings } from "@/types/models";
  * lives in the drawer at full width and in the accent colour. That is a
  * deliberate breakpoint decision, not an omission.
  */
-export async function SiteHeader({ settings }: { settings: SiteSettings }) {
+export async function SiteHeader({
+  settings,
+  showShopShortcut,
+}: {
+  settings: SiteSettings;
+  showShopShortcut: boolean;
+}) {
   const t = await getDictionary();
 
   return (
@@ -39,9 +45,11 @@ export async function SiteHeader({ settings }: { settings: SiteSettings }) {
           <div className="relative flex items-center gap-1 xl:justify-self-end">
             <LocaleToggle className="hidden sm:flex" />
             <ProductSearch />
-            <Link href="/shop" aria-label={t.nav.shop} className="inline-flex size-11 items-center justify-center rounded-md text-text transition-colors hover:bg-surface-sunken focus-visible:outline-2">
-              <ShoppingBag aria-hidden="true" className="size-5" />
-            </Link>
+            {showShopShortcut && (
+              <Link href="/shop" aria-label={t.nav.shop} className="inline-flex size-11 items-center justify-center rounded-md text-text transition-colors hover:bg-surface-sunken focus-visible:outline-2">
+                <ShoppingBag aria-hidden="true" className="size-5" />
+              </Link>
+            )}
             <ButtonLink
               href="/contact"
               size="sm"
