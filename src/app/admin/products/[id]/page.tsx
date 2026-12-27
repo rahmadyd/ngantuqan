@@ -7,7 +7,6 @@ import {
   normaliseFieldTranslations,
   type FieldConfig,
 } from "@/components/admin/field-config";
-import { MediaUploader } from "@/components/admin/media-uploader";
 import { saveProduct } from "@/lib/actions/admin-content";
 import { deleteMediaFile } from "@/lib/actions/admin-media";
 import { requireAdmin } from "@/lib/supabase/guards";
@@ -139,6 +138,29 @@ export default async function AdminProductEditorPage({ params }: { params: Param
       value: product?.price ?? 0,
     },
     {
+      name: "lynk_url",
+      label: "Lynk.id product URL",
+      type: "text",
+      help: "Paste the link for this product. Leave blank to hide the Lynk.id button.",
+      value: product?.lynk_url ?? "",
+    },
+    {
+      name: "gumroad_url",
+      label: "Gumroad product URL",
+      type: "text",
+      help: "Paste the link for this product. Leave blank to hide the Gumroad button.",
+      value: product?.gumroad_url ?? "",
+    },
+    {
+      name: "price_usd",
+      label: "Gumroad price (USD)",
+      type: "number",
+      step: 0.01,
+      min: 0,
+      help: "Optional display price. Set the actual price in Gumroad.",
+      value: product?.price_usd ?? "",
+    },
+    {
       name: "discount_price",
       label: "Discounted price",
       type: "number",
@@ -234,60 +256,44 @@ export default async function AdminProductEditorPage({ params }: { params: Param
         ) : null}
       </EditorShell>
 
-      {!isNew && product ? (
+      {product && files.length > 0 ? (
         <section className="rounded-lg border border-border bg-surface shadow-sm">
           <div className="border-b border-border px-6 py-4">
-            <h2 className="font-display text-lg font-semibold">Product files</h2>
+            <h2 className="font-display text-lg font-semibold">Files for existing orders</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
-              Uploaded to private storage. Buyers receive a short-lived signed
-              URL after payment is confirmed.
+              Keep these files available for customers who bought through the previous checkout.
             </p>
           </div>
 
-          <div className="px-6 py-5">
-            <MediaUploader
-              productId={product.id}
-              defaultBucket="private-products"
-              allowBucketChoice={false}
-            />
-          </div>
-
-          {files.length === 0 ? (
-            <p className="px-6 pb-8 text-center text-sm text-muted-foreground">
-              No files attached yet. A product without a file cannot be
-              downloaded.
-            </p>
-          ) : (
-            <ul className="divide-y divide-border border-t border-border">
-              {files.map((file) => (
-                <li
-                  key={file.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate font-label font-medium">
-                      {file.file_name}
-                    </p>
-                    <p className="mt-0.5 font-label text-xs text-muted-foreground">
-                      {file.mime_type ?? "unknown type"}
-                      {file.file_size
-                        ? ` · ${Math.round(file.file_size / 1024)} KB`
-                        : ""}
-                    </p>
-                  </div>
-                  <DeleteButton
-                    action={deleteMediaFile.bind(
-                      null,
-                      "private-products",
-                      file.storage_path,
-                    )}
-                    entityLabel={file.file_name}
-                    iconOnly
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
+          <ul className="divide-y divide-border border-t border-border">
+            {files.map((file) => (
+              <li
+                key={file.id}
+                className="flex flex-wrap items-center justify-between gap-3 px-6 py-4"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-label font-medium">
+                    {file.file_name}
+                  </p>
+                  <p className="mt-0.5 font-label text-xs text-muted-foreground">
+                    {file.mime_type ?? "unknown type"}
+                    {file.file_size
+                      ? ` · ${Math.round(file.file_size / 1024)} KB`
+                      : ""}
+                  </p>
+                </div>
+                <DeleteButton
+                  action={deleteMediaFile.bind(
+                    null,
+                    "private-products",
+                    file.storage_path,
+                  )}
+                  entityLabel={file.file_name}
+                  iconOnly
+                />
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
     </div>

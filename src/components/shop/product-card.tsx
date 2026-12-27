@@ -1,4 +1,4 @@
-import { AddToCartButton } from "./add-to-cart-button";
+import { ButtonLink } from "@/components/ui/button-link";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
@@ -20,14 +20,14 @@ export async function ProductCard({
   className,
   headingAs: Heading = "h3",
   priority = false,
-  quickAdd = false,
+  showDetailsButton = false,
   index,
 }: {
   product: Product;
   className?: string;
   headingAs?: "h2" | "h3";
   priority?: boolean;
-  quickAdd?: boolean;
+  showDetailsButton?: boolean;
   nature?: boolean;
   index?: number;
 }) {
@@ -109,14 +109,11 @@ export async function ProductCard({
             {product.file_format}
           </p>
         ) : null}
-        {quickAdd && (
-          <AddToCartButton
-            compact
-            productId={product.id}
-            title={product.title}
-            price={product.price}
-            discountPrice={product.discount_price}
-          />
+        {showDetailsButton && (
+          <ButtonLink href={"/shop/" + product.slug} size="sm" variant="outline"
+            className="relative z-10 mt-4 w-full px-2">
+            {t.common.view}<span className="sr-only">, {product.title}</span>
+          </ButtonLink>
         )}
       </div>
     </article>

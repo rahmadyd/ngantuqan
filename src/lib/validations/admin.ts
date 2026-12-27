@@ -1,3 +1,4 @@
+import { purchaseUrl } from "@/lib/storefront";
 import { z } from "zod";
 
 /**
@@ -88,6 +89,11 @@ export const servicePackageSchema = z.object({
   is_active: checkbox,
 });
 
+function purchaseLink(platform: "lynk" | "gumroad") {
+  return z.string().trim().max(2048).refine((value) => !value || purchaseUrl(value, platform),
+    "Enter a product link from the selected platform using HTTPS.").transform((value) => purchaseUrl(value, platform));
+}
+
 export const productSchema = z.object({
   id: z.string().optional(),
   title: trimmed.min(1, "A title is required.").max(160),
@@ -96,6 +102,10 @@ export const productSchema = z.object({
   category_id: uuidOrEmpty,
   cover_image: optionalText,
   price: z.coerce.number().min(0, "Price cannot be negative."),
+  lynk_url: purchaseLink("lynk"),
+  gumroad_url: purchaseLink("gumroad"),
+  price_usd: z.union([z.literal(""), z.coerce.number().min(0).max(99999999.99)])
+    .transform((value) => value === "" ? null : value),
   discount_price: z
     .union([z.literal(""), z.coerce.number().min(0)])
     .optional()

@@ -75,6 +75,9 @@ export interface ProductImage {
 }
 
 export interface Product {
+  lynk_url?: string | null;
+  gumroad_url?: string | null;
+  price_usd?: number | null;
   id: string;
   title: string;
   slug: string;

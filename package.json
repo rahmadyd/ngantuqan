@@ -23,7 +23,7 @@
     "check:order": "node scripts/check-order-flow.mjs",
     "check:email": "node --experimental-strip-types scripts/check-email-templates.mjs",
     "check:preview": "node scripts/check-preview.mjs",
-    "check:checkout": "node scripts/check-checkout-flow.mjs",
+    "check:checkout": "node scripts/check-external-storefront.mjs",
     "check:ratelimit": "node scripts/check-rate-limit.mjs",
     "check:payments": "node scripts/check-payments.mjs",
     "check:stripe": "node scripts/check-stripe.mjs",

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileText, Layers } from "lucide-react";
 import { Container, Eyebrow, Section } from "@/components/layout/primitives";
-import { AddToCartButton } from "@/components/shop/add-to-cart-button";
+import { purchaseUrl } from "@/lib/storefront";
 import { Price } from "@/components/common/primitives";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -54,6 +54,9 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
 
   const gallery = product.images ?? [];
   const effectivePrice = product.discount_price ?? product.price;
+  const lynk = purchaseUrl(product.lynk_url, "lynk");
+  const gumroad = purchaseUrl(product.gumroad_url, "gumroad");
+  const usd = product.price_usd == null ? null : new Intl.NumberFormat(locale === "id" ? "id-ID" : "en-US", { style: "currency", currency: "USD", currencyDisplay: "code" }).format(product.price_usd);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -81,7 +84,7 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
           value: product.compatibility,
         }
       : null,
-    { icon: Layers, label: t.shop.deliveryLabel, value: t.shop.instantDownload },
+    { icon: Layers, label: t.shop.deliveryLabel, value: t.shop.externalDelivery },
   ].filter(Boolean) as { icon: typeof FileText; label: string; value: string }[];
 
   return (
@@ -162,12 +165,15 @@ export default async function ProductDetailPage({ params }: { params: Params }) 
                 </div>
 
                 <div className="mt-8">
-                  <AddToCartButton
-                    productId={product.id}
-                    title={product.title}
-                    price={product.price}
-                    discountPrice={product.discount_price}
-                  />
+                  <div className="flex flex-col gap-3">
+                    {lynk && <ButtonLink href={lynk} size="lg" className="w-full">{t.shop.buyOnLynk}</ButtonLink>}
+                    {gumroad && (
+                      <ButtonLink href={gumroad} size="lg" variant={lynk ? "outline" : "primary"} className="w-full">
+                        {t.shop.buyOnGumroad}{usd && <span>· {usd}</span>}
+                      </ButtonLink>
+                    )}
+                    {!lynk && !gumroad && <p className="font-label text-sm text-muted-foreground">{t.shop.noPurchaseLinks}</p>}
+                  </div>
                 </div>
 
                 <dl className="mt-10 space-y-4 border-t border-border pt-8">

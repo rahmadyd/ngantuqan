@@ -187,6 +187,10 @@ export const en = {
     gallery: "Gallery",
   },
   shop: {
+    buyOnLynk: "Buy on Lynk.id",
+    buyOnGumroad: "Buy on Gumroad",
+    noPurchaseLinks: "Purchase links are not available yet.",
+    externalDelivery: "Payment and download are handled by the selected store.",
     eyebrow: "Shop",
     metaDescription:
       "Products from ngantuqan. Original illustration, ready to buy.",

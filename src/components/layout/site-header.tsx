@@ -3,7 +3,7 @@ import { Logo } from "@/components/layout/logo";
 import { LocaleToggle } from "@/components/layout/locale-toggle";
 import { Container } from "@/components/layout/primitives";
 import { MobileNav, ProductSearch, SiteNav } from "@/components/layout/site-nav";
-import { CartLink } from "@/components/shop/cart-link";
+import { ShoppingBag } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button-link";
 import { getDictionary } from "@/lib/i18n/server";
 import type { SiteSettings } from "@/types/models";
@@ -39,7 +39,9 @@ export async function SiteHeader({ settings }: { settings: SiteSettings }) {
           <div className="relative flex items-center gap-1 xl:justify-self-end">
             <LocaleToggle className="hidden sm:flex" />
             <ProductSearch />
-            <CartLink />
+            <Link href="/shop" aria-label={t.nav.shop} className="inline-flex size-11 items-center justify-center rounded-md text-text transition-colors hover:bg-surface-sunken focus-visible:outline-2">
+              <ShoppingBag aria-hidden="true" className="size-5" />
+            </Link>
             <ButtonLink
               href="/contact"
               size="sm"

@@ -21,7 +21,7 @@ const env = {
   ADMIN_EMAIL: process.env.ADMIN_EMAIL ?? vars.ADMIN_EMAIL,
   RATE_LIMIT_SECRET: vars.RATE_LIMIT_SECRET || vars.ORDER_ACCESS_SECRET,
 };
-for (const name of ["checkout-flow", "payments", "stripe", "order-flow"]) {
+for (const name of ["external-storefront", "payments", "stripe", "order-flow"]) {
   const child = spawnSync(process.execPath, ["scripts/check-" + name + ".mjs"], {
     env, stdio: "inherit",
   });

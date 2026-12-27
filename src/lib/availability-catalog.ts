@@ -50,12 +50,6 @@ export const AVAILABILITY_PAGES = [
     label: "Order brief",
     description: "The project brief form for a service.",
   },
-  {
-    key: "checkout",
-    path: "/checkout",
-    label: "Checkout",
-    description: "Cart review and payment.",
-  },
 ] as const;
 
 export type PageKey = (typeof AVAILABILITY_PAGES)[number]["key"];

@@ -610,6 +610,9 @@ function mapProduct(
     description: row.description as string,
     cover_image: resolveMediaSrc(row.cover_image as string | null),
     price: (row.price as number | null) ?? 0,
+    lynk_url: typeof row.lynk_url === "string" ? row.lynk_url : null,
+    gumroad_url: typeof row.gumroad_url === "string" ? row.gumroad_url : null,
+    price_usd: typeof row.price_usd === "number" ? row.price_usd : null,
     discount_price: (row.discount_price as number | null) ?? null,
     file_format: (row.file_format as string | null) ?? null,
     compatibility: (row.compatibility as string | null) ?? null,
@@ -803,7 +806,7 @@ export async function getProductBySlug(
     try {
       const { data, error } = await supabase
         .from("products")
-        .select(PRODUCT_SELECT)
+        .select(PRODUCT_SELECT + ", lynk_url, gumroad_url, price_usd")
         .eq("slug", slug)
         .eq("is_published", true)
         .maybeSingle();

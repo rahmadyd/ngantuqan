@@ -190,6 +190,10 @@ export const id: Dictionary = {
     gallery: "Galeri",
   },
   shop: {
+    buyOnLynk: "Beli di Lynk.id",
+    buyOnGumroad: "Beli di Gumroad",
+    noPurchaseLinks: "Tautan pembelian belum tersedia.",
+    externalDelivery: "Pembayaran dan unduhan diproses oleh toko yang kamu pilih.",
     eyebrow: "Toko",
     metaDescription:
       "Produk dari ngantuqan. Ilustrasi original, siap dibeli.",

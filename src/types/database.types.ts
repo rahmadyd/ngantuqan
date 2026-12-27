@@ -244,14 +244,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "category_id": string | null,"compatibility": string | null,"cover_image": string | null,"created_at": string,"description": string,"discount_price": number | null,"file_format": string | null,"id": string,"includes": NonNullable<Json>,"is_featured": boolean,"is_published": boolean,"license_terms": string | null,"price": number,"slug": string,"title": string,"translations": Json,"updated_at": string
+                    "category_id": string | null,"compatibility": string | null,"cover_image": string | null,"created_at": string,"description": string,"lynk_url": string | null,"gumroad_url": string | null,"price_usd": number | null,"discount_price": number | null,"file_format": string | null,"id": string,"includes": NonNullable<Json>,"is_featured": boolean,"is_published": boolean,"license_terms": string | null,"price": number,"slug": string,"title": string,"translations": Json,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_id"?: string | null,"compatibility"?: string | null,"cover_image"?: string | null,"created_at"?: string,"description"?: string,"discount_price"?: number | null,"file_format"?: string | null,"id"?: string,"includes"?: NonNullable<Json>,"is_featured"?: boolean,"is_published"?: boolean,"license_terms"?: string | null,"price": number,"slug": string,"title": string,"translations"?: Json,"updated_at"?: string
+                    "category_id"?: string | null,"compatibility"?: string | null,"cover_image"?: string | null,"created_at"?: string,"description"?: string,"lynk_url"?: string | null,"gumroad_url"?: string | null,"price_usd"?: number | null,"discount_price"?: number | null,"file_format"?: string | null,"id"?: string,"includes"?: NonNullable<Json>,"is_featured"?: boolean,"is_published"?: boolean,"license_terms"?: string | null,"price": number,"slug": string,"title": string,"translations"?: Json,"updated_at"?: string
                   }
                   Update: {
-                    "category_id"?: string | null,"compatibility"?: string | null,"cover_image"?: string | null,"created_at"?: string,"description"?: string,"discount_price"?: number | null,"file_format"?: string | null,"id"?: string,"includes"?: NonNullable<Json>,"is_featured"?: boolean,"is_published"?: boolean,"license_terms"?: string | null,"price"?: number,"slug"?: string,"title"?: string,"translations"?: Json,"updated_at"?: string
+                    "category_id"?: string | null,"compatibility"?: string | null,"cover_image"?: string | null,"created_at"?: string,"description"?: string,"lynk_url"?: string | null,"gumroad_url"?: string | null,"price_usd"?: number | null,"discount_price"?: number | null,"file_format"?: string | null,"id"?: string,"includes"?: NonNullable<Json>,"is_featured"?: boolean,"is_published"?: boolean,"license_terms"?: string | null,"price"?: number,"slug"?: string,"title"?: string,"translations"?: Json,"updated_at"?: string
                   }
                   Relationships: [
                     {

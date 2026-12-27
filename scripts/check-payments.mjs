@@ -3,7 +3,7 @@
  *
  * The provider is an interface with one real implementation — the studio
  * confirming a bank transfer by hand — so this checks that:
- *   1. the checkout records which provider handled the order,
+ *   1. a legacy order keeps its recorded payment provider,
  *   2. the order page shows the studio's instructions,
  *   3. a forged callback cannot mark an order paid,
  *   4. the provider confirmation writes the order and an audit row,
@@ -63,28 +63,18 @@ const { data: product } = await db
   .limit(1)
   .maybeSingle();
 
-await page.goto(`${BASE}/shop/${product.slug}`, { waitUntil: "networkidle" });
-await page.getByRole("button", { name: /add to cart/i }).first().click();
-await page.waitForTimeout(400);
-
-await page.goto(`${BASE}/checkout`, { waitUntil: "networkidle" });
-await page.fill("#customer_name", `Payment Buyer ${STAMP}`);
-await page.fill("#customer_email", `payments-${STAMP.toLowerCase()}@example.com`);
-
-await Promise.all([
-  page.waitForResponse((res) => res.request().method() === "POST", {
-    timeout: 30000,
-  }),
-  page.click('button[type="submit"]'),
-]);
-
-// The Workers runtime can be slow on a cold start, so the redirect is waited
-// for rather than assumed.
-await page.waitForURL(/\/order-confirmation\//, { timeout: 30000 });
-await page.waitForLoadState("networkidle");
-await page.waitForTimeout(600);
-
-const orderNumber = new URL(page.url()).pathname.split("/").pop() ?? "";
+const buyerEmail = "payments-" + STAMP.toLowerCase() + "@example.com";
+const amount = product.discount_price ?? product.price;
+const { data: fixture, error: fixtureError } = await db.from("digital_orders").insert({
+  customer_name: "Payment Buyer " + STAMP, customer_email: buyerEmail,
+  subtotal: amount, total_amount: amount, payment_status: "PENDING", payment_provider: "manual",
+}).select("order_number").single();
+if (!fixture) throw new Error(fixtureError?.message ?? "Could not create legacy test order");
+const orderNumber = fixture.order_number;
+await page.goto(BASE + "/order-confirmation/" + orderNumber);
+await page.locator("#email").fill(buyerEmail);
+await page.locator("main form button[type=submit]").click();
+await page.waitForURL(url => url.searchParams.has("token"), { timeout: 30000 });
 
 const { data: order } = await db
   .from("digital_orders")
@@ -104,7 +94,7 @@ check(
   String(order?.payment_provider),
 );
 check(
-  "the price comes from the database",
+  "the legacy order keeps its original total",
   Number(order?.total_amount) === Number(product.discount_price ?? product.price),
   `${order?.total_amount} vs ${product.discount_price ?? product.price}`,
 );

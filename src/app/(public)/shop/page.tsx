@@ -109,7 +109,7 @@ export default async function ShopPage({
                     headingAs="h2"
                     key={product.id}
                     product={product}
-                    quickAdd
+                    showDetailsButton
                   />
                 ))}
               </div>
