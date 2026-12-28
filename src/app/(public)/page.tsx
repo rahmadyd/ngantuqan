@@ -41,7 +41,11 @@ async function HomeContent() {
     return <PageUnavailable pageKey="home" />;
   }
 
-  const [t, { sections }] = await Promise.all([getDictionary(), readHome()]);
+  const [locale, t, { sections }] = await Promise.all([
+    getLocale(),
+    getDictionary(),
+    readHome(),
+  ]);
   return (
     <>
       {sections.hero.visible ? <HeroSection /> : <h1 className="sr-only">ngantuqan</h1>}
@@ -51,8 +55,8 @@ async function HomeContent() {
           className="block overflow-hidden rounded-sm border-2 border-[#c79a51] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e9bf75]"
         >
           <Image
-            src="/images/imagine-z-banner.webp"
-            alt="Imagine Z Photobooth Online"
+            src={locale === "id" ? "/images/imagine-z-banner.webp" : "/images/imagine-z-banner-en.webp"}
+            alt={locale === "id" ? "Imagine Z Photobooth Online. Mulai foto." : "Imagine Z Online Photobooth. Start snapping."}
             width={1800}
             height={600}
             className="block h-auto w-full"
